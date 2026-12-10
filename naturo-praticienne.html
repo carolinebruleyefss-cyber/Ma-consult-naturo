@@ -227,6 +227,7 @@ ul.plain{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
     <button data-tab="plan6">Plan 6 semaines</button>
     <button data-tab="remedes">Remèdes</button>
     <button data-tab="restitution">Restitution</button>
+    <button data-tab="menus">Menus 2 semaines</button>
     <button data-tab="compte-rendu">Compte rendu</button>
   </nav>
 </div></header>
@@ -492,13 +493,321 @@ var WEEKS6=[
 {t:"Semaines 5 et 6 : consolider",d:"Nous ancrons les routines qui vous font du bien, mesurons ce qui a changé et décidons de la suite."}
 ];
 
+/* ===== Micronutrition ciblée : 3 compléments + 2 optionnels maximum, choisis d'après priorités, signes, facteurs et biologie ===== */
+var COMP=[
+{id:"mg",g:"mg",n:"Magnésium (bisglycinate ou autre forme bien tolérée)",sys:{ps:.9,ac:.7,ho:.5,lo:.5},
+ sg:/crampe|spasme|nervosit|agitation|irritab|anxi|angoisse|sommeil|fatigue nerveuse|fatigabil|migraine|SPM|palpitation|rumination/i,fc:/stress|sommeil|micronutriments/i,bio:[["Magnésium sérique","lo"]],
+ w:"Il participe à la détente des muscles et du système nerveux et à la production d’énergie. Le stress, la sueur et une alimentation pauvre en légumes verts et en oléagineux en augmentent les besoins.",
+ c:"Prudence en cas d’insuffisance rénale. Peut ramollir les selles selon la forme."},
+{id:"om3",g:"om3",n:"Oméga-3 EPA et DHA (huile de poisson ou d’algue)",sys:{ox:.8,im:.6,lo:.6,ps:.5,ho:.5},
+ sg:/inflamm|articul|douleurs locomot|tendin|eczéma|peau sèche|dépress|concentration|mémoire|cholestérol|cardiovasc|rougeurs|règles douloureuses|SPM|endométriose/i,fc:/micronutriments|industrielle/i,bio:[["CRP","hi"],["Triglycérides","hi"]],
+ w:"Ils entrent dans la construction des membranes des cellules et des neurones et servent de matière première à des molécules qui apaisent l’inflammation.",
+ c:"À signaler avant une intervention ou en cas d’anticoagulants. Qualité à vérifier (pureté, fraîcheur) ; version algues pour un profil végétal."},
+{id:"vitd",g:"vitd",n:"Vitamine D (après dosage de la 25-OH D)",sys:{im:.6,lo:.7,ps:.3},
+ sg:/infection|ORL|immunité|osseu|fracture|fatigabil|dépress|cicatrisation/i,fc:/sédentarité/i,bio:[["Vitamine D 25-OH","lo"]],
+ w:"Elle permet la fixation du calcium sur l’os et module les défenses immunitaires. Beaucoup de personnes en manquent en hiver.",
+ c:"La dose se décide d’après le dosage sanguin et l’avis du médecin. Un excès est possible."},
+{id:"probio",g:"probio",n:"Probiotiques (souches adaptées à la situation)",sys:{di:.9,im:.5},
+ sg:/ballonnement|diarrh|constip|flatulen|selles irr|intoléran|douleurs abdo|éructation|infections génitales|éruptions/i,fc:/antibiotique|AINS|IPP|industrielle|fibres/i,bio:[],
+ w:"Des bactéries utiles qui peuvent soutenir l’équilibre du microbiote, la barrière de l’intestin et une partie des défenses, surtout après des antibiotiques.",
+ c:"À valider en cas de défenses immunitaires fortement diminuées ou de maladie grave. Choisir des souches documentées pour l’objectif."},
+{id:"fibres",g:"fibres",n:"Fibres solubles douces (psyllium blond, graines de lin moulues)",sys:{di:.6,de:.6},
+ sg:/constip|selles irr|ballonn/i,fc:/fibres/i,bio:[],
+ w:"Elles nourrissent le microbiote et régularisent le transit en formant un gel dans l’intestin ; elles aident aussi à évacuer les déchets par les selles.",
+ c:"Toujours avec beaucoup d’eau, à distance de 2 h des médicaments, en augmentant progressivement."},
+{id:"gluta",g:"gutx",n:"L-glutamine",sys:{di:.5},
+ sg:/douleurs abdo|diarrh|intoléran|allergies/i,fc:/AINS|IPP|stress/i,bio:[],
+ w:"Acide aminé utilisé par les cellules de la paroi intestinale pour se renouveler.",
+ c:"À éviter en cas de maladie du foie ou des reins sans avis médical."},
+{id:"enz",g:"gutx",n:"Enzymes digestives (au cas par cas)",sys:{di:.5},
+ sg:/lenteur digestive|lourdeurs digest|ballonn|lourdeur après|selles grasses/i,fc:/industrielle/i,bio:[],
+ w:"Elles aident à décomposer les graisses, protéines et glucides quand la digestion est lente. À envisager seulement après avoir travaillé le rythme, la mastication et les repas.",
+ c:"À éviter en cas d’ulcère ou de gastrite active. Avis médical si traitement."},
+{id:"bvit",g:"b",n:"Vitamines du groupe B (B6, B9, B12 sous forme active)",sys:{ps:.6,de:.5,ho:.4},
+ sg:/fatigue nerveuse|fatigabil|concentration|mémoire|dépress|fatigue hormonale|brouillard|SPM/i,fc:/micronutriments|alcool|stress/i,bio:[["Homocystéine","hi"],["Vitamine B12","lo"],["Folates / B9","lo"]],
+ w:"Ce sont les cofacteurs des enzymes qui fabriquent l’énergie et les neurotransmetteurs, et qui recyclent l’homocystéine. Elles se consomment avec le stress, l’alcool et certains médicaments.",
+ c:"La B6 à forte dose prolongée peut abîmer les nerfs : durée courte, dose validée. En alimentation végétale stricte, la B12 se dose et se complète."},
+{id:"fer",g:"fer",n:"Fer (seulement si la carence est confirmée)",sys:{ac:.3},need:[["Ferritine","lo"],["Hémoglobine","lo"]],
+ sg:/perte de cheveux|ongles|fatigabil|règles abondantes|extrémités froides|frilosité|essoufflement/i,fc:/micronutriments/i,bio:[["Ferritine","lo"],["Hémoglobine","lo"]],
+ w:"Il transporte l’oxygène dans le sang et participe à l’énergie, aux cheveux et aux ongles. Un manque est fréquent avec des règles abondantes ou une alimentation pauvre en fer.",
+ c:"Jamais sans bilan sanguin ni avis médical : un excès est toxique. À prendre à distance du thé, du café et du calcium."},
+{id:"zn",g:"zn",n:"Zinc (cure courte)",sys:{im:.6,de:.3},
+ sg:/acné|cicatrisation|ORL|infections|ongles|cheveux|peau|éruptions/i,fc:/micronutriments/i,bio:[["Zinc","lo"]],
+ w:"Cofacteur de plus de 300 enzymes, il participe aux défenses, à la peau et à la cicatrisation.",
+ c:"En cure courte : un usage prolongé peut faire baisser le cuivre. À prendre pendant un repas."},
+{id:"vitc",g:"vitc",n:"Vitamine C (alimentation d’abord, complément en appoint)",sys:{im:.5,lo:.3,ox:.4},
+ sg:/infection|ORL|immunité|cicatrisation|bucco|fatigabil/i,fc:/tabac|micronutriments/i,bio:[],
+ w:"Antioxydante, elle soutient la fabrication du collagène, la cicatrisation, les défenses et l’absorption du fer végétal.",
+ c:"Peut irriter l’estomac à forte dose ; prudence en cas de calculs rénaux d’oxalate."},
+{id:"curc",g:"curc",k:"p",n:"Curcuma avec pipérine",sys:{ox:.8,lo:.6,im:.4},
+ sg:/inflamm|articul|douleurs locomot|tendin|eczéma|rougeurs/i,fc:/industrielle/i,bio:[["CRP","hi"]],
+ w:"Plante traditionnellement utilisée pour accompagner l’inflammation et protéger les cellules du stress oxydatif ; la pipérine améliore son absorption.",
+ c:"À éviter ou à valider en cas d’anticoagulants, de calculs biliaires ou de grossesse."},
+{id:"chardon",g:"foie",k:"p",n:"Chardon-marie ou artichaut (cure courte)",sys:{de:.9,di:.3},
+ sg:/lourdeur après|lourdeurs digest|selles claires|selles grasses|cernes|teint|haleine|langue chargée|cholestérol|maux de tête|réveils vers|nausée/i,fc:/alcool|pollution|industrielle/i,bio:[],
+ w:"Plantes traditionnellement utilisées pour le confort du foie et de la digestion des graisses, en soutien du travail d’élimination.",
+ c:"À éviter en cas d’obstruction des voies biliaires et de grossesse ; valider avec les traitements en cours."},
+{id:"nac",g:"nac",n:"N-acétylcystéine (NAC)",sys:{de:.5,ox:.5,im:.2},
+ sg:/encombrement|bronch|asthme/i,fc:/tabac|pollution|alcool/i,bio:[],
+ w:"Précurseur du glutathion, le principal antioxydant du foie et des poumons ; elle fluidifie aussi le mucus.",
+ c:"Avis médical si traitement, asthme sévère ou grossesse. Peut donner des troubles digestifs."},
+{id:"adapto",g:"calm",k:"p",n:"Plante adaptogène (rhodiole ou ashwagandha)",sys:{ps:.6},
+ sg:/fatigue nerveuse|anxi|rumination|concentration/i,fc:/stress/i,bio:[],
+ w:"Plantes traditionnellement utilisées pour aider l’organisme à s’adapter au stress et à la fatigue nerveuse.",
+ c:"Interactions possibles avec antidépresseurs, traitements thyroïdiens, immunosuppresseurs ; déconseillées en grossesse. L’ashwagandha est à éviter en cas de trouble thyroïdien."},
+{id:"theanine",g:"calm",n:"L-théanine",sys:{ps:.5},
+ sg:/anxi|rumination|nervosit|irritab|sommeil|agitation/i,fc:/stress/i,bio:[],
+ w:"Acide aminé du thé vert associé à une détente sans somnolence.",
+ c:"Prudence avec les antihypertenseurs ; à éviter en grossesse sans avis."},
+{id:"colla",g:"colla",n:"Collagène hydrolysé avec vitamine C",sys:{lo:.7},
+ sg:/tendin|ligament|articul|cicatrisation|ongles|cheveux|fracture/i,fc:/surentraînement/i,bio:[],
+ w:"Il apporte les acides aminés des tendons, des cartilages et de la peau ; il est mieux utilisé avec de la vitamine C et un effort adapté.",
+ c:"Origine animale (bovin ou marin) : à vérifier en cas d’allergie au poisson ou de régime végétal."},
+{id:"q10",g:"q10",n:"Coenzyme Q10",sys:{ox:.5,ps:.1},
+ sg:/cardiovasc|palpitation|cholestérol|fatigabil|musculaires/i,fc:/micronutriments/i,bio:[],
+ w:"Il participe à la production d’énergie dans les cellules et protège leurs membranes.",
+ c:"Peut interagir avec les anticoagulants et les antihypertenseurs ; avis médical si traitement cardiaque."},
+{id:"sel",g:"sel",n:"Sélénium (selon bilan)",sys:{ho:.5,ox:.4,im:.3},
+ sg:/thyro/i,fc:/micronutriments/i,bio:[["TSH","hi"]],
+ w:"Cofacteur d’enzymes antioxydantes et de la conversion des hormones thyroïdiennes. L’alimentation (poissons, œufs, noix du Brésil) est la première source.",
+ c:"Marge étroite entre besoin et excès : à ne compléter que sur avis, sans dépasser ce qui est validé."},
+{id:"gatt",g:"gatt",k:"p",f:1,n:"Gattilier (Vitex agnus-castus)",sys:{ho:.8},
+ sg:/SPM|cycle irrég|règles douloureuses|préménopause|règles abondantes/i,fc:/$^/,bio:[],
+ w:"Plante traditionnellement utilisée pour accompagner le syndrome prémenstruel et l’irrégularité du cycle.",
+ c:"À éviter avec une pilule ou un traitement hormonal, en grossesse et en allaitement ; validation obligatoire."},
+{id:"cit",g:"mg",n:"Citrates alcalinisants (potassium, magnésium)",sys:{ac:.6},
+ sg:/crampe|fatigabil|articul|osseux/i,fc:/protéines|industrielle/i,bio:[],
+ w:"Utilisés en naturopathie pour accompagner l’équilibre acido-basique quand l’alimentation est riche en protéines et pauvre en fruits et légumes.",
+ c:"À éviter en cas d’insuffisance rénale ou de traitement augmentant le potassium (certains antihypertenseurs, diurétiques)."}
+];
+var COMP_RW=[1,.7,.5,.4];
+function compCtx(){
+  var pr=S.pr.filter(function(id){return SMAP[id]});
+  var sg=[],fc=[];
+  IT.forEach(function(it){if(!applicable(it,S.pt.sx)||!isYes(S.a[it.id]))return;var o={l:it.cl||it.l,f:(S.a[it.id].f||0)};if(it.k==="s")sg.push(o);else if(it.k==="f")fc.push(o)});
+  var bio={};
+  BIO.forEach(function(b){var r=S.bio[b.n];if(!r)return;var v=num(r.v);if(v==null)return;
+    var lo=num(r.lo!=null&&r.lo!==""?r.lo:b.lo),hi=num(r.hi!=null&&r.hi!==""?r.hi:b.hi);
+    var d=v<b.hl?"lo":(v>b.hh?"hi":null);if(!d)return;
+    bio[b.n]={d:d,v:r.v,u:b.u,out:(v<lo||v>hi)}});
+  return {pr:pr,sg:sg,fc:fc,bio:bio};
+}
+function compScore(c,cx){
+  var s=0,why={pr:[],sg:[],fc:[],bio:[]};
+  cx.pr.forEach(function(id,r){var w=(c.sys[id]||0);if(w){s+=COMP_RW[r]*w;if(w>=.5)why.pr.push(SMAP[id].s)}});
+  var sgs=0;cx.sg.forEach(function(o){if(c.sg.test(o.l)){sgs+=.5+.1*o.f;why.sg.push(o.l)}});s+=Math.min(1.8,sgs);
+  var fcs=0;cx.fc.forEach(function(o){if(c.fc.test(o.l)){fcs+=.8;why.fc.push(o.l)}});s+=Math.min(1.6,fcs);
+  var bs=0;(c.bio||[]).forEach(function(b){var x=cx.bio[b[0]];if(x&&x.d===b[1]){bs+=x.out?3:2;why.bio.push(b[0]+" ("+x.v+" "+x.u+", "+(x.d==="lo"?"sous":"au-dessus du")+" le repère santé)")}});s+=Math.min(3.5,bs);
+  return {s:s,why:why};
+}
+function compGate(c,cx){
+  if(c.f&&S.pt.sx==="m")return false;
+  if(c.need){var ok=c.need.some(function(b){var x=cx.bio[b[0]];return x&&x.d===b[1]});if(!ok)return false}
+  return true;
+}
+function lc(t){return t.charAt(0).toLowerCase()+t.slice(1)}
+function compReason(w){
+  var p=[];
+  if(w.pr.length)p.push("priorité « "+w.pr.slice(0,2).join(" » et « ")+" »");
+  if(w.sg.length)p.push("signes que vous citez : "+w.sg.slice(0,3).map(lc).join(", "));
+  if(w.fc.length)p.push("facteur : "+w.fc.slice(0,2).map(lc).join(", "));
+  if(w.bio.length)p.push("analyse : "+w.bio.slice(0,2).join(" ; "));
+  return p.length?"Pour vous : "+p.join(" ; ")+".":"";
+}
+function compPick(){
+  var cx=compCtx();if(!cx.pr.length)return {core:[],opt:[],cx:cx};
+  var all=COMP.filter(function(c){return compGate(c,cx)}).map(function(c){var r=compScore(c,cx);return {c:c,s:r.s,why:r.why}}).sort(function(a,b){return b.s-a.s});
+  var used={},plants=0,core=[],opt=[];
+  all.forEach(function(x){if(core.length>=3||x.s<1.8||used[x.c.g]||(x.c.k==="p"&&plants>=1))return;used[x.c.g]=1;if(x.c.k==="p")plants++;core.push(x)});
+  all.forEach(function(x){if(opt.length>=2||x.s<1.1||used[x.c.g]||core.indexOf(x)>=0||(x.c.k==="p"&&plants>=2))return;used[x.c.g]=1;if(x.c.k==="p")plants++;opt.push(x)});
+  return {core:core,opt:opt,cx:cx};
+}
+function compItems(){
+  var P=compPick(),out=[],pr=P.cx.pr;
+  function mk(x,optn,i){
+    var bestSys=pr.slice().sort(function(a,b){return (x.c.sys[b]||0)-(x.c.sys[a]||0)})[0]||pr[0];
+    return {key:"cmp|"+x.c.id,sys:bestSys,name:x.c.n+(optn?" (optionnel)":""),why:x.c.w+" "+compReason(x.why),caution:x.c.c,rank:i,def:!optn,opt:optn,text:x.c.n,score:x.s};
+  }
+  P.core.forEach(function(x){out.push(mk(x,false,out.length))});
+  P.opt.forEach(function(x){out.push(mk(x,true,out.length))});
+  return out;
+}
+
+/* ===== Menus types sur 2 semaines, adaptés aux priorités du consultant ===== */
+var MN_FLAGS=[["g","Sans gluten"],["l","Sans lactose"],["o","Sans œuf"],["n","Sans fruits à coque"],["p","Sans poisson"],["v","Végétarien"]];
+var MN_PD=[
+{n:"Porridge d’avoine à la cannelle, pomme râpée et noix",d:"Flocons mijotés dans du lait végétal, relevés de cannelle et de vanille, pomme croquante et noix concassées.",s:["ps","ho","di"],f:["g","n"]},
+{n:"Bol de sarrasin soufflé, lait d’amande, baies et purée d’amande",d:"Croquant, gourmand, avec des framboises ou myrtilles et un filet de purée d’amande.",s:["ac","ox","ho"],f:["n"]},
+{n:"Œufs brouillés crémeux aux épinards, tartine de levain",d:"Œufs cuits doucement à la poêle avec une noix de beurre, épinards frais et pain au levain grillé.",s:["ho","ps","lo"],f:["o","g","l"]},
+{n:"Pudding de chia à la vanille, lait de coco et kiwi",d:"Préparé la veille : chia gonflé dans du lait de coco vanillé, kiwi ou mangue et copeaux de coco.",s:["di","de","ac"],f:[]},
+{n:"Yaourt nature, pomme, graines de courge et miel",d:"Un yaourt nature (ou végétal), pomme en dés, graines de courge torréfiées et un trait de miel.",s:["im","di"],f:["l"]},
+{n:"Smoothie vert gingembre, banane et graines de lin",d:"Épinards, banane, gingembre frais, jus de citron et graines de lin, mixés avec de l’eau ou du lait végétal.",s:["de","ac","di"],f:[]},
+{n:"Tartine d’avocat citronné, graines de sésame et œuf mollet",d:"Pain complet au levain, avocat écrasé au citron et piment d’Espelette, graines de sésame.",s:["ps","ho"],f:["g","o"]},
+{n:"Pancakes banane-avoine, compote pomme-cannelle",d:"Deux ingrédients de base, une poêle chaude et une compote maison à peine sucrée.",s:["ps","di"],f:["g","o"]},
+{n:"Flocons d’avoine tièdes aux baies, noix de coco et cacao cru",d:"Avoine cuite au lait végétal, baies chaudes, copeaux de coco et éclats de cacao.",s:["ox","ps"],f:["g"]},
+{n:"Bouillie de millet à la vanille et poire pochée",d:"Millet fondant cuit dans du lait végétal, poire pochée à la cannelle et amandes effilées.",s:["di","ac"],f:["n"]},
+{n:"Yaourt grec, kiwi et graines de chanvre",d:"Riche en protéines, avec la fraîcheur du kiwi et le croquant des graines de chanvre.",s:["lo","im","ho"],f:["l"]},
+{n:"Salade de fruits d’hiver, épices douces et amandes",d:"Orange, pomme, poire et grenade, relevées de cannelle et de zeste de citron, amandes concassées.",s:["ox","ac","de"],f:["n"]},
+{n:"Tartines de purée d’amande, banane et cacao",d:"Pain complet grillé, purée d’amande, rondelles de banane et pluie de cacao.",s:["ps","lo"],f:["g","n"]}
+];
+var MN_COL=[
+{n:"Une pomme croquante et une poignée d’amandes",d:"Le duo qui cale sans pic de sucre.",s:["ho","ps","ac"],f:["n"]},
+{n:"Deux carrés de chocolat noir 85 % et une clémentine",d:"Du magnésium et du plaisir.",s:["ps","ox"],f:[]},
+{n:"Houmous maison et bâtonnets de carotte et concombre",d:"Pois chiches, tahini, citron, un peu d’ail.",s:["lo","ho","ac"],f:[]},
+{n:"Tisane et deux dattes fourrées à la purée d’amande",d:"Une collation douce et réconfortante pour la fin d’après-midi.",s:["ps","di"],f:["n"]},
+{n:"Yaourt ou kéfir et graines de courge",d:"Pour le microbiote et le zinc.",s:["im","di"],f:["l"]},
+{n:"Boule d’énergie datte-cacao-noix de coco",d:"Dattes mixées, cacao, noix de coco râpée, roulées en boules.",s:["ps","lo"],f:[]},
+{n:"Œuf dur et tranche de pain de seigle",d:"Une vraie collation protéinée, facile à emporter.",s:["ho","lo"],f:["o","g"]},
+{n:"Poignée de noix et de raisins secs, tisane de verveine",d:"Simple, avec du magnésium et des oméga-3.",s:["ps","ho","ox"],f:["n"]},
+{n:"Smoothie framboise-banane au lait d’amande",d:"Fruits rouges antioxydants, texture onctueuse.",s:["ox","de"],f:["n"]},
+{n:"Bâtonnets de concombre-radis et fromage blanc aux herbes",d:"Frais, léger et riche en protéines.",s:["de","di","lo"],f:["l"]},
+{n:"Compote de poire à la cannelle et graines de lin",d:"Douce pour le ventre, avec des fibres.",s:["di","ac"],f:[]},
+{n:"Galette de riz, purée de cacahuète et rondelles de banane",d:"Sucrée-salée, énergisante.",s:["ps","lo"],f:["n"]}
+];
+var MN_TYPES={
+leg:[
+{n:"Dhal de lentilles corail, lait de coco, curcuma et gingembre",d:"Mijoté parfumé servi avec du riz basmati et de la coriandre fraîche.",s:["ox","di","im","ho"],f:[]},
+{n:"Salade tiède de lentilles vertes, betterave rôtie et noix",d:"Vinaigrette à la moutarde à l’ancienne et échalote croquante.",s:["de","ox","ac"],f:["n"]},
+{n:"Chili sin carne de haricots rouges, patate douce et coriandre",d:"Épicé en douceur avec cumin et paprika fumé, riz complet à côté.",s:["ps","ho","lo"],f:[]},
+{n:"Bowl houmous : pois chiches rôtis au cumin, quinoa, légumes crus",d:"Sauce tahini-citron, graines de sésame et feuilles de menthe.",s:["lo","ps","ac"],f:[]},
+{n:"Soupe épaisse de pois cassés, carotte et menthe fraîche",d:"Servie avec des croûtons de pain complet frottés à l’ail.",s:["di","ac"],f:["g"]},
+{n:"Curry de pois chiches, épinards et tomate, riz complet",d:"Garam masala, ail, gingembre et un trait de lait de coco.",s:["im","ox"],f:[]},
+{n:"Salade de haricots blancs, fenouil, orange et persil",d:"Fraîche et anisée, avec de l’huile d’olive et des olives noires.",s:["de","ac","di"],f:[]},
+{n:"Falafels au four, salade de chou croquante, sauce yaourt-citron",d:"Dorés au four, servis avec du pain pita ou de la salade.",s:["lo","ps"],f:["l","g"]},
+{n:"Velouté de lentilles corail, carotte et orange",d:"Soyeux, avec un filet d’huile d’olive et des graines de courge.",s:["di","ps","ox"],f:[]},
+{n:"Galettes de sarrasin, purée de haricots blancs, roquette et champignons",d:"Une galette fine garnie de purée au romarin et de champignons sautés.",s:["ho","ac","im"],f:[]}
+],
+poi:[
+{n:"Saumon rôti miel-moutarde, brocolis vapeur et riz complet",d:"Cuit à basse température pour rester fondant, avec une pointe de citron.",s:["ox","ho","ps","lo"],f:["p"]},
+{n:"Sardines grillées, tomates rôties et quinoa au citron",d:"Herbes fraîches, huile d’olive et ail doux.",s:["lo","ox","ho"],f:["p"]},
+{n:"Papillote de cabillaud, fenouil, citron et gingembre",d:"Cuisson vapeur douce avec pommes de terre nouvelles.",s:["di","de","ac"],f:["p"]},
+{n:"Maquereau mariné au citron, salade concombre-radis et patate douce",d:"Acidulé et croquant, avec de l’aneth.",s:["ox","lo","ho"],f:["p"]},
+{n:"Truite aux amandes, haricots verts et boulgour",d:"Amandes effilées dorées au beurre, persil plat.",s:["ho","ps","lo"],f:["p","n","g","l"]},
+{n:"Dos de colin beurre citronné, purée de céleri-rave",d:"Une cuisine tendre et réconfortante, facile à digérer.",s:["di","de","ac"],f:["p","l"]},
+{n:"Tartare de saumon-avocat, roquette et graines de sésame",d:"Saumon très frais, citron vert, coriandre et sauce soja.",s:["ox","ho","ps"],f:["p"]},
+{n:"Soupe de poissons maison, rouille légère et croûtons",d:"Bouillon safrané, légumes et poissons blancs.",s:["im","lo","di"],f:["p","g","o"]},
+{n:"Salade niçoise légère : thon, œuf, haricots verts, olives",d:"Une grande assiette fraîche, citron et basilic.",s:["ho","ps","ac"],f:["p","o"]}
+],
+vol:[
+{n:"Poulet rôti au citron et thym, carottes rôties, millet",d:"Un classique parfumé qui se prépare à l’avance.",s:["ac","im","ho"],f:["v"]},
+{n:"Wok de poulet, brocoli, gingembre et sésame, nouilles de riz",d:"Rapide, croquant, sauce soja-citron vert.",s:["de","im","ps"],f:["v"]},
+{n:"Poulet mariné yaourt-paprika, taboulé de chou-fleur",d:"Tendre, fumé, avec une salade fraîche à la menthe.",s:["di","lo","ho"],f:["v","l"]},
+{n:"Boulettes de dinde aux herbes, sauce tomate maison, courgettes",d:"Servies avec des spaghetti de courgette ou du riz.",s:["ho","ps","ox"],f:["v","o"]},
+{n:"Poule au pot allégée : bouillon, poireaux, carottes, navets",d:"Un bouillon parfumé, riche en minéraux et facile à digérer.",s:["im","di","lo"],f:["v"]},
+{n:"Émincé de dinde, champignons et crème d’avoine, riz",d:"Sauce onctueuse sans produit laitier, thym et muscade.",s:["ps","di","ho"],f:["v","g"]}
+],
+oeu:[
+{n:"Omelette aux herbes et champignons, salade de mâche",d:"Ciboulette, persil, champignons dorés et vinaigrette citronnée.",s:["ho","ps","lo"],f:["o"]},
+{n:"Shakshuka : œufs pochés, sauce tomate-poivron épicée",d:"Cumin, paprika, coriandre ; à saucer avec du pain complet.",s:["ox","im","ho"],f:["o","g"]},
+{n:"Frittata de légumes de saison et salade de pois chiches",d:"Cuite au four, bonne chaude ou froide.",s:["de","ho","ps"],f:["o"]},
+{n:"Œufs cocotte aux épinards et au chèvre frais",d:"Crémeux, avec des mouillettes de pain de seigle.",s:["ho","lo","ps"],f:["o","l","g"]},
+{n:"Quiche sans pâte courgette-poireau",d:"Appareil aux herbes, cuit dans un plat huilé.",s:["di","de","ac"],f:["o","l"]}
+],
+veg:[
+{n:"Velouté de potimarron, gingembre et lait de coco",d:"Parsemé de graines de courge grillées et d’un trait d’huile de noix.",s:["di","im","ps"],f:[]},
+{n:"Soupe miso, tofu soyeux et légumes verts, nouilles soba",d:"Bouillon umami léger, ciboule et graines de sésame.",s:["di","im","de"],f:["g"]},
+{n:"Poêlée de légumes de saison, quinoa et sauce tahini-citron",d:"Grenade, persil et noisettes concassées pour le croquant.",s:["de","ac","ox"],f:["n"]},
+{n:"Gratin de chou-fleur et brocoli, béchamel légère, noix",d:"Gratiné au four, muscade et herbes de Provence.",s:["de","ho"],f:["l","g","n"]},
+{n:"Buddha bowl : patate douce rôtie, chou kale, avocat, edamame",d:"Sauce soja-gingembre et graines mélangées.",s:["ox","ps","ac"],f:[]},
+{n:"Risotto de courge, sauge et noisettes",d:"Crémeux, parfumé à la sauge et gratiné au parmesan.",s:["di","ps"],f:["l","n"]},
+{n:"Ratatouille tiède, polenta crémeuse et basilic",d:"Légumes confits doucement à l’huile d’olive.",s:["ox","ac","di"],f:[]},
+{n:"Salade de betterave, pomme, chèvre et noix",d:"Vinaigrette au cidre, jeunes pousses et pain grillé.",s:["de","ac"],f:["l","n","g"]}
+]};
+var MN_WEEK=[["leg","poi"],["vol","veg"],["poi","oeu"],["leg","veg"],["vol","poi"],["leg","oeu"],["vol","veg"]];
+var MN_DAYS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+var MN_RULE={
+di:["Mâcher longuement et manger au calme, assis : la digestion commence dans la bouche.","Légumes plutôt cuits, épices douces (gingembre, fenouil, cumin) et aliments fermentés."],
+ac:["Remplir la moitié de l’assiette de légumes et manger des fruits entiers.","Alterner les céréales (millet, quinoa, riz complet) et limiter les excès de protéines animales."],
+lo:["Une source de protéines à chaque repas (œuf, poisson, légumineuses, volaille).","Poissons gras, graines, légumes verts et bouillons pour les minéraux et le collagène."],
+ox:["Viser plusieurs couleurs de légumes et de fruits chaque jour.","Huile d’olive ou de colza, épices (curcuma, gingembre) et petits poissons gras."],
+de:["Crucifères (brocoli, chou), légumes amers (artichaut, endive, radis noir) et citron au quotidien.","Dîner léger et tôt, avec des fibres et assez d’eau entre les repas."],
+ho:["Associer protéines, fibres et bonnes graisses à chaque repas pour garder une glycémie stable.","Crucifères, graines, légumineuses et poissons gras pour les hormones et l’inflammation."],
+im:["Ail, oignon, agrumes, champignons et soupes maison tout au long de la semaine.","Protéines suffisantes, graines de courge (zinc) et aliments fermentés."],
+ps:["Glucides complexes au dîner, aliments riches en magnésium (amandes, cacao, légumes verts) et oméga-3.","Des repas à heures régulières et une collation avant la fringale."]
+};
+function mnEx(){return (S.mn&&S.mn.ex)||{}}
+function mnBlocked(f,ex){
+  for(var i=0;i<f.length;i++){var c=f[i];if(ex[c])return true;if(ex.v&&(c==="v"||c==="p"))return true}
+  return false;
+}
+function mnScore(d,pr){var s=0;pr.forEach(function(id,r){if(d.s.indexOf(id)>=0)s+=COMP_RW[r]});return s}
+function mnPick(){
+  var ex=mnEx(),pr=p6sys(),seed=(S.mn&&S.mn.seed)||0,used={},plan=[];
+  function choose(bank,slot){
+    var ok=bank.filter(function(d){return !mnBlocked(d.f,ex)});
+    if(!ok.length)return null;
+    var best=null,bs=-1e9;
+    ok.forEach(function(d,i){var u=used[d.n]||0;var tie=((i+slot*3+seed*7)%ok.length)/100;var sc=mnScore(d,pr)-u*5+tie;if(sc>bs){bs=sc;best=d}});
+    used[best.n]=(used[best.n]||0)+1;return best;
+  }
+  function typeBank(t){
+    var bank=MN_TYPES[t].filter(function(d){return !mnBlocked(d.f,ex)});
+    if(bank.length)return MN_TYPES[t];
+    return MN_TYPES.leg.concat(MN_TYPES.veg);
+  }
+  var slot=0;
+  for(var w=0;w<2;w++){var days=[];
+    for(var d=0;d<7;d++){slot++;
+      var t=MN_WEEK[d];
+      days.push({day:MN_DAYS[d],pd:choose(MN_PD,slot),dej:choose(typeBank(t[0]),slot),col:choose(MN_COL,slot),din:choose(typeBank(t[1]),slot+1)});
+    }
+    plan.push(days);
+  }
+  return plan;
+}
+function menusHtml(){
+  var pr=p6sys(),p=S.pt,plan=mnPick(),ex=mnEx();
+  var nm=p.nm?esc(p.nm):"";
+  var exl=MN_FLAGS.filter(function(f){return ex[f[0]]}).map(function(f){return f[1].toLowerCase()});
+  var h='<div class="doc"><div class="sec hero"><span class="eyebrow">Accompagnement naturopathique</span><h1>Vos menus sur 2 semaines</h1><p class="muted" style="margin-top:6px">'+(nm?nm+" · ":"")+fdate(p.date)+'</p>'+
+   '<p style="margin-top:12px">Ces menus donnent des idées de repas gourmands, construits pour ce que nous avons repéré ensemble. Ce ne sont pas des règles : vous pouvez intervertir les jours, répéter ce que vous aimez et adapter les quantités à votre appétit. Ils ne remplacent pas un avis médical ou diététique.'+(exl.length?" Menus adaptés : "+esc(exl.join(", "))+".":"")+'</p></div>';
+  h+='<div class="sec"><h2>Les repères de vos menus</h2>';
+  if(pr.length){
+    pr.forEach(function(id){h+='<h4>'+esc(SMAP[id].s)+'</h4><ul>'+(MN_RULE[id]||[]).map(function(t){return '<li>'+esc(t)+'</li>'}).join("")+'</ul>'});
+    var av=[];pr.forEach(function(id){(P6[id].avoid||[]).slice(0,2).forEach(function(a){if(av.indexOf(a)<0)av.push(a)})});
+    if(av.length)h+='<h4>À garder pour plus tard ou en petite quantité</h4><ul>'+av.slice(0,5).map(function(a){return '<li>'+esc(a)+'</li>'}).join("")+'</ul>';
+  }else h+='<p class="muted">Menus équilibrés généraux : aucune priorité n’est encore retenue dans le dossier.</p>';
+  h+='<p style="margin-top:10px"><b>À chaque repas :</b> de l’eau ou une tisane, des légumes, une source de protéines et une bonne huile (olive, colza, noix). <b>Dans la journée :</b> environ 1,5 L d’eau, répartis.</p></div>';
+  plan.forEach(function(days,w){
+    h+='<div class="sec wkpage"><h2>Semaine '+(w+1)+'</h2>';
+    days.forEach(function(d){
+      h+='<div class="day"><h3>'+d.day+'</h3><div class="meal"><b>Petit-déjeuner</b><span>'+(d.pd?'<u>'+esc(d.pd.n)+'</u><br><small>'+esc(d.pd.d)+'</small>':'À composer selon vos envies')+'</span>'+
+      '<b>Déjeuner</b><span>'+(d.dej?'<u>'+esc(d.dej.n)+'</u><br><small>'+esc(d.dej.d)+'</small>':'')+'</span>'+
+      '<b>Collation</b><span>'+(d.col?'<u>'+esc(d.col.n)+'</u><br><small>'+esc(d.col.d)+'</small>':'')+'</span>'+
+      '<b>Dîner</b><span>'+(d.din?'<u>'+esc(d.din.n)+'</u><br><small>'+esc(d.din.d)+'</small>':'')+'</span></div></div>';
+    });
+    h+='</div>';
+  });
+  h+='<div class="sec"><h2>Pour vous faciliter la vie</h2><ul><li>Cuisinez en double les soupes, le dhal, le chili et les céréales : ils se gardent 3 jours au frais ou se congèlent.</li><li>Préparez le dimanche une base de céréales cuites, des légumes rôtis et une sauce (tahini-citron, vinaigrette moutarde).</li><li>Mettez le pudding de chia ou le porridge à tremper la veille.</li><li>Gardez au placard : lentilles, pois chiches, riz complet, quinoa, conserves de tomates, graines et oléagineux (selon vos restrictions).</li></ul>'+
+   '<p class="note" style="margin-top:12px"><b>À adapter :</b> allergies, intolérances, grossesse, traitement ou maladie chronique demandent un avis professionnel. Ces menus ne sont pas une prescription.</p></div></div>';
+  return h;
+}
+function menusDocCss(){return ".day{margin-top:14px;break-inside:avoid}.day h3{color:var(--accent)}.meal small{color:var(--muted)}.meal u{text-decoration:none;font-weight:600}@media print{.wkpage{break-before:page}.sec{border:0;padding:6px 0}body{background:#fff;padding:8px}}"}
+function menusDoc(){
+  return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"><title>Menus sur 2 semaines</title><style>'+DOC_CSS+DOC_CSS2+menusDocCss()+'</style></head><body>'+menusHtml()+'</body></html>';
+}
+function menusText(){
+  var plan=mnPick(),L=["MENUS SUR 2 SEMAINES"];
+  plan.forEach(function(days,w){L.push("\nSEMAINE "+(w+1));days.forEach(function(d){L.push(d.day+" : petit-déjeuner "+(d.pd?d.pd.n:"–")+" | déjeuner "+(d.dej?d.dej.n:"–")+" | collation "+(d.col?d.col.n:"–")+" | dîner "+(d.din?d.din.n:"–"))})});
+  return L.join("\n");
+}
+function menusH(){
+  var ex=mnEx(),pr=p6sys();
+  var h='<section class="card"><h2>Menus sur 2 semaines</h2><p class="lead">Document à remettre au client : quatorze jours de menus gourmands, choisis d’après les priorités retenues dans l’onglet Terrain. Cochez les restrictions du client, puis proposez une autre variante si besoin. Il s’imprime ou s’enregistre en PDF.</p>'+
+   (pr.length?"":'<div class="note warn" style="margin-top:10px">Aucune priorité retenue : les menus sont équilibrés mais non ciblés. Choisissez 2 ou 3 priorités dans l’onglet Terrain.</div>')+
+   '<div class="stack" style="margin-top:10px">'+MN_FLAGS.map(function(f){return '<label class="check"><input type="checkbox" data-mnex="'+f[0]+'"'+(ex[f[0]]?" checked":"")+'><span>'+esc(f[1])+'</span></label>'}).join("")+'</div>'+
+   (Object.keys(ex).filter(function(k){return ex[k]}).length>=3?'<p class="note warn" style="margin-top:10px">Avec plusieurs restrictions, certains plats reviennent : complétez avec les recettes habituelles du client.</p>':"")+'<div class="row" style="margin-top:12px"><button class="btn" id="bPrintM">Imprimer ou enregistrer en PDF</button><button class="btn ghost" id="bVar">Autre variante</button><button class="btn ghost" id="bCopyM">Copier en texte</button></div></section>'+
+   '<iframe id="mdoc" class="rdoc" title="Aperçu des menus" srcdoc="'+esc(menusDoc())+'"></iframe>';
+  return h;
+}
+
 
 var KEY="naturo-pro-v1";
 var GARDE="Ne pas diagnostiquer, prescrire ni modifier un traitement. En cas de signe d’alerte ou de pathologie aiguë, orienter vers le professionnel de santé compétent.";
 var ORIENT="Douleur intense ou brutale, détresse respiratoire, douleur thoracique, déficit neurologique, saignement important, fièvre persistante, déshydratation, aggravation rapide, grossesse à risque ou symptôme inquiétant : orienter vers le professionnel de santé compétent. Idées suicidaires : 3114.";
 var SECN={M:"Motif et objectif",C:"Contexte de vie",H:"Historique médical",V:"Mode de vie",F:"Facteurs favorisants",S:"Signes à rechercher"};
 function today(){return new Date().toISOString().slice(0,10)}
-function fresh(){return {pt:{nm:"",date:today(),age:"",sx:"",tl:"",po:""},a:{},rf:{},pr:[],ob:{},bio:{},plan:[{},{},{}],p6:{on:{},add:{}},rem:{},rq:"",rt:[],cr:{text:"",manual:false},sv:[],ca:[],ex:false}}
+function fresh(){return {pt:{nm:"",date:today(),age:"",sx:"",tl:"",po:""},a:{},rf:{},pr:[],ob:{},bio:{},plan:[{},{},{}],p6:{on:{},add:{}},mn:{ex:{},seed:0},rem:{},rq:"",rt:[],cr:{text:"",manual:false},sv:[],ca:[],ex:false}}
 var S=fresh();
 try{var raw=localStorage.getItem(KEY);if(raw){var pp=JSON.parse(raw);if(pp&&pp.a){S=Object.assign(fresh(),pp);S.pt=Object.assign(fresh().pt,S.pt||{})}}}catch(e){}
 var saveT=null;
@@ -801,6 +1110,7 @@ var REMN={};REM.forEach(function(r,i){REMN[r[0]]=i});
 function p6sys(){return S.pr.filter(function(id){return SMAP[id]})}
 function p6on(key,def){var v=S.p6.on[key];return v===undefined?def:!!v}
 function p6Items(sec){
+  if(sec==="micro")return compItems();
   var out=[],seen={},pr=p6sys();
   pr.forEach(function(id){
     var arr=P6[id][sec]||[];
@@ -814,7 +1124,8 @@ function p6Items(sec){
   });
   return out;
 }
-function p6Inc(sec){var def=SEC6.filter(function(s){return s[0]===sec})[0][2]==="on";return p6Items(sec).filter(function(o){return p6on(o.key,def&&o.rank<(LIM6[sec]||99))})}
+function p6def(o,sec,def){return o.def!==undefined?o.def:(def&&o.rank<(LIM6[sec]||99))}
+function p6Inc(sec){var def=SEC6.filter(function(s){return s[0]===sec})[0][2]==="on";return p6Items(sec).filter(function(o){return p6on(o.key,p6def(o,sec,def))})}
 function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s}
 function inYour(id){
   var sg=yesList(id,"s").sort(function(a,b){return (b.f||0)-(a.f||0)}).slice(0,4);
@@ -921,8 +1232,8 @@ function plan6H(){
   h+='<section class="card"><h2>Discours pédagogique</h2><p class="lead">Texte « Ce qui se passe dans votre corps » : mécanismes par priorité, liens entre terrains, facteurs entretenants et lecture des analyses. Il se construit à partir du terrain et de la biologie saisis.</p><div class="fld" style="margin-top:8px"><label for="p6mech">Complément personnel à ajouter au discours</label><textarea id="p6mech" data-p6add="mech">'+esc(S.p6.add.mech||"")+'</textarea></div></section>';
   SEC6.forEach(function(s){
     var its=p6Items(s[0]),def=s[2]==="on";
-    h+='<section class="card"><h2>'+esc(s[1])+'</h2>'+(VIGIL[s[0]]?'<p class="lead">'+esc(VIGIL[s[0]])+'</p>':"")+'<div class="stack" style="margin-top:8px">'+
-    (its.length?its.map(function(o){return '<label class="check"><input type="checkbox" data-p6="'+esc(o.key)+'"'+(p6on(o.key,def&&o.rank<(LIM6[s[0]]||99))?" checked":"")+'><span>'+(o.why?'<b>'+esc(o.name)+'.</b> '+esc(o.why):esc(o.text))+' <span class="tag">'+esc(SMAP[o.sys].s)+'</span>'+(o.caution?'<br><small class="lead">Points d’attention : '+esc(o.caution)+'</small>':"")+'</span></label>'}).join(""):'<p class="lead">Aucune piste pour ces priorités.</p>')+'</div>'+
+    h+='<section class="card"><h2>'+esc(s[1])+'</h2>'+(VIGIL[s[0]]?'<p class="lead">'+esc(VIGIL[s[0]])+'</p>':"")+(s[0]==="micro"?'<p class="lead">Sélection ciblée : 3 compléments au maximum (cochés) et 2 optionnels (à cocher si vous les retenez), choisis d’après les priorités, les signes cités, les facteurs et les analyses. La raison est indiquée pour chacun.</p>':"")+'<div class="stack" style="margin-top:8px">'+
+    (its.length?its.map(function(o){return '<label class="check"><input type="checkbox" data-p6="'+esc(o.key)+'"'+(p6on(o.key,p6def(o,s[0],def))?" checked":"")+'><span>'+(o.why?'<b>'+esc(o.name)+'.</b> '+esc(o.why):esc(o.text))+' <span class="tag">'+esc(SMAP[o.sys].s)+'</span>'+(o.caution?'<br><small class="lead">Points d’attention : '+esc(o.caution)+'</small>':"")+'</span></label>'}).join(""):'<p class="lead">'+(s[0]==="micro"?"Aucun complément ne ressort assez nettement d’après les signes, facteurs et analyses saisis. Il vaut mieux alors s’en tenir à l’alimentation et à l’hygiène de vie.":"Aucune piste pour ces priorités.")+'</p>')+'</div>'+
     '<div class="fld" style="margin-top:10px"><label for="p6a-'+s[0]+'">Mes ajouts</label><textarea id="p6a-'+s[0]+'" data-p6add="'+s[0]+'">'+esc(S.p6.add[s[0]]||"")+'</textarea></div></section>';
   });
   var W=weeksBuild();
@@ -940,10 +1251,10 @@ function plan6Text(){
 }
 
 /* ---------- Rendu ---------- */
-var TABS=["entretien","terrain","biologie","plan","plan6","remedes","restitution","compte-rendu"];
+var TABS=["entretien","terrain","biologie","plan","plan6","remedes","restitution","menus","compte-rendu"];
 function render(){
   var v=$("view");
-  v.innerHTML=({entretien:entretienH,terrain:terrainH,biologie:bioH,plan:planH,plan6:plan6H,remedes:remedesH,restitution:restitutionH,"compte-rendu":crH})[UI.tab]();
+  v.innerHTML=({entretien:entretienH,terrain:terrainH,biologie:bioH,plan:planH,plan6:plan6H,remedes:remedesH,restitution:restitutionH,menus:menusH,"compte-rendu":crH})[UI.tab]();
   Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(b){b.setAttribute("aria-current",b.getAttribute("data-tab")===UI.tab?"page":"false")});
   chrome();
 }
@@ -994,6 +1305,7 @@ document.addEventListener("click",function(e){
   var tabs=el.closest("#tabs");if(tabs&&el.getAttribute("data-tab")){go(el.getAttribute("data-tab"));return}
   if(el.id==="bImp"){try{var n=importCode($("imp").value);toast(n+" réponses importées");render()}catch(err){$("impmsg").textContent="Code invalide : vérifiez qu’il est complet (il commence par NATURO1:)."}return}
   if(el.hasAttribute("data-sec")){UI.sec=el.getAttribute("data-sec");render();window.scrollTo(0,0);return}
+  if(el.hasAttribute("data-mnex")){S.mn=S.mn||{ex:{},seed:0};S.mn.ex[el.getAttribute("data-mnex")]=el.checked;save();var mf=$("mdoc");if(mf)mf.srcdoc=menusDoc();return}
   if(el.hasAttribute("data-p6")){S.p6.on[el.getAttribute("data-p6")]=el.checked;save();return}
   if(el.hasAttribute("data-rf")){var i=el.getAttribute("data-rf");S.rf["R"+i]=el.checked?1:0;save();chrome();return}
   var act=el.getAttribute("data-act");
@@ -1004,6 +1316,9 @@ document.addEventListener("click",function(e){
   if(act==="plrem"){var n=+el.getAttribute("data-n");S.plan[n]=S.plan[n]||{};S.plan[n].rem=remChosen(n+1).join(" ; ");save();render();return}
   if(act==="rt"){var t=+el.getAttribute("data-t"),ix=S.rt.indexOf(t);if(ix>=0)S.rt.splice(ix,1);else S.rt.push(t);UI.remMax=30;save();render();return}
   if(el.id==="bMore"){UI.remMax+=30;$("remres").innerHTML=remResultsH();return}
+  if(el.id==="bPrintM"){var fm=$("mdoc");try{fm.contentWindow.focus();fm.contentWindow.print()}catch(_){toast("Impression indisponible ici : utilisez la version hébergée")}return}
+  if(el.id==="bVar"){S.mn=S.mn||{ex:{},seed:0};S.mn.seed=(S.mn.seed||0)+1;save();var mf2=$("mdoc");if(mf2)mf2.srcdoc=menusDoc();toast("Nouvelle variante");return}
+  if(el.id==="bCopyM"){copyText(menusText());return}
   if(el.id==="bPrint"){var f=$("rdoc");try{f.contentWindow.focus();f.contentWindow.print()}catch(_){toast("Impression indisponible ici : utilisez la version hébergée")}return}
   if(el.id==="bCopyDoc"){copyText(docText());return}
   if(el.id==="bCopyCr"){copyText($("crt").value,$("crt"));return}
