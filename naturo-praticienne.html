@@ -210,6 +210,13 @@ ul.plain{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
 .rem .why{font-size:14px;margin-top:6px}
 .rdoc{width:100%;height:78vh;min-height:520px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .badge-ex{margin-left:6px}
+
+.patchip{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:var(--teal-soft,#D3F1F2);border:0;border-radius:12px;padding:8px 14px;font-weight:600;font-size:14px;text-align:left;cursor:pointer;color:var(--ink)}
+.patchip span:last-child{font-size:12.5px;color:var(--accent);white-space:nowrap}
+.pat.cur{border-color:var(--accent)}
+.seslist{display:flex;flex-direction:column;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.ses{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ses.on{border-color:var(--accent)}
 </style>
 
 <header class="top"><div class="wrap">
@@ -217,9 +224,11 @@ ul.plain{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
     <div><span class="eyebrow">Accompagnement naturopathique</span><h1>Bilan de terrain</h1></div>
     <span class="sub">Outil de séance, non diagnostique <span id="exbadge" class="badge-ex" hidden>Dossier exemple fictif</span></span>
   </div>
+  <button class="patchip" id="bPat" aria-label="Changer de patient ou de séance"><span id="patlbl"></span><span aria-hidden="true">Patients ›</span></button>
   <div class="prog"><span id="progtxt" class="num"></span><div class="track"><div class="fill" id="progfill"></div></div></div>
   <div id="alertbar" class="alertbar" hidden></div>
   <nav class="tabs" id="tabs" aria-label="Vues">
+    <button data-tab="patients">Patients</button>
     <button data-tab="entretien">Entretien</button>
     <button data-tab="terrain">Terrain</button>
     <button data-tab="biologie">Biologie</button>
@@ -237,12 +246,12 @@ ul.plain{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
 <footer>
   <p>Les données saisies restent dans ce navigateur. Rien n’est transmis. Utilisez des initiales ou un code dossier plutôt qu’un nom complet.</p>
   <div class="row">
-    <button class="btn ghost" id="bExport">Copier la sauvegarde</button>
+    <button class="btn ghost" id="bExport">Copier la sauvegarde de tous les patients</button>
     <button class="btn ghost" id="bImport">Restaurer depuis le texte ci-dessous</button>
     <button class="btn ghost" id="bExample">Charger un dossier exemple</button>
-    <button class="btn danger" id="bReset">Nouveau dossier</button>
+    <button class="btn ghost" id="bReset">Nouveau patient</button>
   </div>
-  <textarea id="bk" aria-label="Sauvegarde du dossier (JSON)" placeholder="La sauvegarde du dossier apparaît ici. Collez un texte de sauvegarde puis cliquez sur Restaurer."></textarea>
+  <textarea id="bk" aria-label="Sauvegarde des dossiers (JSON)" placeholder="La sauvegarde de tous les patients apparaît ici. Collez un texte de sauvegarde puis cliquez sur Restaurer : les patients absents sont ajoutés, les autres sont mis à jour."></textarea>
 </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -808,10 +817,46 @@ var ORIENT="Douleur intense ou brutale, détresse respiratoire, douleur thoraciq
 var SECN={M:"Motif et objectif",C:"Contexte de vie",H:"Historique médical",V:"Mode de vie",F:"Facteurs favorisants",S:"Signes à rechercher"};
 function today(){return new Date().toISOString().slice(0,10)}
 function fresh(){return {pt:{nm:"",date:today(),age:"",sx:"",tl:"",po:""},a:{},rf:{},pr:[],ob:{},bio:{},plan:[{},{},{}],p6:{on:{},add:{}},mn:{ex:{},seed:0},rem:{},rq:"",rt:[],cr:{text:"",manual:false},sv:[],ca:[],ex:false}}
-var S=fresh();
-try{var raw=localStorage.getItem(KEY);if(raw){var pp=JSON.parse(raw);if(pp&&pp.a){S=Object.assign(fresh(),pp);S.pt=Object.assign(fresh().pt,S.pt||{})}}}catch(e){}
+var KEY2="naturo-pro-v2";
+function uid(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3)}
+function normS(o){var x=Object.assign(fresh(),o||{});x.pt=Object.assign(fresh().pt,x.pt||{});return x}
+var DB={pts:[],cur:null},S=fresh();
+function loadDB(){
+  try{var r=localStorage.getItem(KEY2);if(r){var d=JSON.parse(r);if(d&&d.pts&&d.pts.length){d.pts.forEach(function(p){p.ses=(p.ses||[]).map(function(x){return {id:x.id||uid(),S:normS(x.S)}})});DB=d}}}catch(e){}
+  if(!DB.pts.length){
+    var old=null;try{var r1=localStorage.getItem(KEY);if(r1){var p1=JSON.parse(r1);if(p1&&p1.a)old=p1}}catch(e){}
+    var pid=uid(),sid=uid();DB={pts:[{id:pid,ses:[{id:sid,S:normS(old)}]}],cur:{p:pid,s:sid}};
+  }
+  if(!findSes(DB.cur)){var p0=DB.pts[0];DB.cur={p:p0.id,s:p0.ses[p0.ses.length-1].id}}
+  S=findSes(DB.cur).S;
+}
+function findP(id){for(var i=0;i<DB.pts.length;i++)if(DB.pts[i].id===id)return DB.pts[i];return null}
+function findSes(c){if(!c)return null;var p=findP(c.p);if(!p)return null;for(var i=0;i<p.ses.length;i++)if(p.ses[i].id===c.s)return p.ses[i];return null}
+function curP(){return findP(DB.cur.p)}
 var saveT=null;
-function save(){clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},250)}
+function persist(){try{localStorage.setItem(KEY2,JSON.stringify(DB))}catch(e){}}
+function save(){var ses=findSes(DB.cur);if(ses)ses.S=S;clearTimeout(saveT);saveT=setTimeout(persist,250)}
+function patName(p){var n="";for(var i=p.ses.length-1;i>=0&&!n;i--)n=(p.ses[i].S.pt.nm||"").trim();return n||"Patient sans nom"}
+function sesDate(x){return x.S.pt.date||""}
+function lastDate(p){return p.ses.reduce(function(m,x){var d=sesDate(x);return d>m?d:m},"")}
+function ansCount(st){var n=0,tot=0;IT.forEach(function(it){if(!applicable(it,st.pt.sx))return;tot++;var a=st.a[it.id];if(a&&a.v!==undefined&&a.v!==""&&a.v!==null)n++});return {n:n,tot:tot}}
+function switchTo(pid,sid){save();clearTimeout(saveT);DB.cur={p:pid,s:sid};S=findSes(DB.cur).S;persist();UI.sec="M";UI.remMax=30;var bk=$("bk");if(bk)bk.value=""}
+function newPatient(){var pid=uid(),sid=uid();DB.pts.push({id:pid,ses:[{id:sid,S:fresh()}]});switchTo(pid,sid)}
+function newSession(pid){
+  var p=findP(pid),src=p.ses.slice().sort(function(a,b){return sesDate(a)<sesDate(b)?-1:1}).pop().S;
+  var c=normS(JSON.parse(JSON.stringify(src)));c.pt.date=today();c.cr={text:"",manual:false};c.p6={on:{},add:{}};c.plan=[{},{},{}];c.ex=false;
+  var sid=uid();p.ses.push({id:sid,S:c});switchTo(pid,sid)
+}
+function delSession(pid,sid){var p=findP(pid);p.ses=p.ses.filter(function(x){return x.id!==sid});
+  if(!p.ses.length){DB.pts=DB.pts.filter(function(x){return x.id!==pid})}
+  if(!DB.pts.length){var np=uid(),ns=uid();DB.pts.push({id:np,ses:[{id:ns,S:fresh()}]});DB.cur={p:np,s:ns}}
+  else if(!findSes(DB.cur)){var q=DB.pts[0];DB.cur={p:q.id,s:q.ses[q.ses.length-1].id}}
+  S=findSes(DB.cur).S;persist()}
+function delPatient(pid){DB.pts=DB.pts.filter(function(x){return x.id!==pid});
+  if(!DB.pts.length){var np=uid(),ns=uid();DB.pts.push({id:np,ses:[{id:ns,S:fresh()}]});DB.cur={p:np,s:ns}}
+  else if(!findSes(DB.cur)){var q=DB.pts[0];DB.cur={p:q.id,s:q.ses[q.ses.length-1].id}}
+  S=findSes(DB.cur).S;persist()}
+loadDB();
 var UI={tab:"entretien",sec:"M",remMax:30};
 function $(id){return document.getElementById(id)}
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on")},1900)}
@@ -856,7 +901,7 @@ function refreshItem(id){var el=$("it-"+id);if(!el)return;var d=document.createE
 function secCount(k){var its=IT.filter(function(i){return i.sec===k&&applicable(i,S.pt.sx)&&i.t!=="f"});var n=its.filter(function(i){var a=S.a[i.id];return a&&a.v!==undefined&&a.v!==""&&a.v!==null}).length;return [n,its.length]}
 function entretienH(){
   var p=S.pt,b=bmi(p.tl,p.po);
-  var h='<section class="card"><h2>Questionnaire du client</h2><p class="lead">Collez ici le code transmis par le client. Ses réponses, ses précisions, son suivi et son carnet sont importés dans le dossier.</p><div class="fld" style="margin-top:10px"><textarea id="imp" aria-label="Code du client" placeholder="NATURO1:…" style="min-height:70px"></textarea></div><div class="row" style="margin-top:8px"><button class="btn" id="bImp">Importer</button><span id="impmsg" class="lead"></span></div></section>';
+  var h='<section class="card"><h2>Questionnaire du client</h2><p class="lead">Collez ici le code transmis par le client. Ses réponses, ses précisions, son suivi et son carnet sont importés dans le dossier ouvert : <b>'+esc(patName(curP()))+'</b> (séance du '+esc(fdate(S.pt.date))+'). Pour un nouveau patient, créez-le d’abord dans l’onglet Patients.</p><div class="fld" style="margin-top:10px"><textarea id="imp" aria-label="Code du client" placeholder="NATURO1:…" style="min-height:70px"></textarea></div><div class="row" style="margin-top:8px"><button class="btn" id="bImp">Importer</button><span id="impmsg" class="lead"></span></div></section>';
   h+='<section class="card"><h2>Dossier</h2><div class="grid2">'+
    '<div class="fld"><label for="p-nm">Client</label><input id="p-nm" data-pt="nm" value="'+esc(p.nm)+'"></div>'+
    '<div class="fld"><label for="p-date">Date de la séance</label><input id="p-date" type="date" data-pt="date" value="'+esc(p.date)+'"></div>'+
@@ -1251,10 +1296,10 @@ function plan6Text(){
 }
 
 /* ---------- Rendu ---------- */
-var TABS=["entretien","terrain","biologie","plan","plan6","remedes","restitution","menus","compte-rendu"];
+var TABS=["patients","entretien","terrain","biologie","plan","plan6","remedes","restitution","menus","compte-rendu"];
 function render(){
   var v=$("view");
-  v.innerHTML=({entretien:entretienH,terrain:terrainH,biologie:bioH,plan:planH,plan6:plan6H,remedes:remedesH,restitution:restitutionH,menus:menusH,"compte-rendu":crH})[UI.tab]();
+  v.innerHTML=({patients:patientsH,entretien:entretienH,terrain:terrainH,biologie:bioH,plan:planH,plan6:plan6H,remedes:remedesH,restitution:restitutionH,menus:menusH,"compte-rendu":crH})[UI.tab]();
   Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(b){b.setAttribute("aria-current",b.getAttribute("data-tab")===UI.tab?"page":"false")});
   chrome();
 }
@@ -1262,6 +1307,7 @@ function chrome(){
   var tot=visibleItems().length,n=answeredN();
   $("progtxt").textContent=n+" / "+tot+" réponses";$("progfill").style.width=Math.round(n/Math.max(1,tot)*100)+"%";
   $("exbadge").hidden=!S.ex;
+  var cp=curP();$("patlbl").textContent=(cp?patName(cp):"Patient")+" · séance du "+fdate(S.pt.date)+(cp&&cp.ses.length>1?" ("+cp.ses.length+" séances)":"");
   var rc=rfCount(),ab=$("alertbar");ab.hidden=rc===0;if(rc)ab.textContent="Signaux d’alerte déclarés ("+rc+") : orienter vers un professionnel de santé avant tout accompagnement.";
 }
 function go(t){UI.tab=t;try{history.replaceState(null,"","#"+t)}catch(e){location.hash=t}render();window.scrollTo(0,0)}
@@ -1280,7 +1326,32 @@ function importCode(txt){
 }
 
 /* ---------- Dossier exemple (fictif) ---------- */
+/* ---------- Patients et historique ---------- */
+UI.pq="";UI.arm="";
+function patCards(){
+  var q=norm(UI.pq).trim();
+  var list=DB.pts.filter(function(p){return !q||norm(patName(p)).indexOf(q)>=0}).sort(function(a,b){return lastDate(a)<lastDate(b)?1:-1});
+  if(!list.length)return '<p class="lead">Aucun patient'+(q?' ne correspond à cette recherche.':' pour l’instant.')+'</p>';
+  return list.map(function(p){
+    var cur=DB.cur.p===p.id;
+    var ses=p.ses.slice().sort(function(a,b){return sesDate(a)<sesDate(b)?1:-1});
+    return '<section class="card pat'+(cur?" cur":"")+'"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3>'+esc(patName(p))+(cur?' <span class="tag">ouvert</span>':"")+'</h3><p class="lead">'+p.ses.length+(p.ses.length>1?" séances":" séance")+' · dernière le '+esc(fdate(lastDate(p)))+'</p></div>'+
+      '<div class="row"><button class="btn ghost" data-pact="ns" data-p="'+p.id+'">Nouvelle séance</button><button class="btn danger" data-pact="dp" data-p="'+p.id+'">'+(UI.arm==="p"+p.id?"Confirmer la suppression":"Supprimer le patient")+'</button></div></div>'+
+      '<ul class="plain seslist">'+ses.map(function(x){
+        var c=ansCount(x.S),pr=x.S.pr.filter(function(id){return SMAP[id]}).map(function(id){return SMAP[id].s}),open=cur&&DB.cur.s===x.id;
+        var mot=x.S.a[byLabel("Motif principal de consultation")];
+        return '<li class="ses'+(open?" on":"")+'"><div><b>Séance du '+esc(fdate(sesDate(x)))+'</b>'+(open?' <span class="tag">en cours</span>':"")+'<br><small class="lead">'+c.n+' / '+c.tot+' réponses'+(pr.length?' · priorités : '+esc(pr.join(", ")):'')+(mot&&mot.v?'<br>Motif : '+esc(short(mot.v,110)):'')+'</small></div>'+
+        '<div class="row"><button class="btn'+(open?" ghost":"")+'" data-pact="op" data-p="'+p.id+'" data-s="'+x.id+'">'+(open?"Continuer":"Ouvrir")+'</button><button class="btn ghost" data-pact="ds" data-p="'+p.id+'" data-s="'+x.id+'">'+(UI.arm==="s"+x.id?"Confirmer":"Supprimer")+'</button></div></li>'}).join("")+'</ul></section>';
+  }).join("");
+}
+function patientsH(){
+  return '<section class="card"><h2>Patients et historique</h2><p class="lead">Retrouvez ici chaque patient et toutes ses séances. Ouvrez une séance pour consulter ou poursuivre le dossier, ou créez une nouvelle séance : elle repart de la précédente pour suivre l’évolution. Les dossiers restent dans ce navigateur.</p>'+
+    '<div class="row" style="margin-top:10px"><div class="fld" style="flex:1;min-width:200px"><label for="pq">Rechercher un patient</label><input id="pq" type="search" autocomplete="off" value="'+esc(UI.pq)+'"></div><button class="btn" id="bNewPat" style="align-self:flex-end">Nouveau patient</button></div></section><div id="plist" class="stack">'+patCards()+'</div>';
+}
+
 function loadExample(){
+  var exP=DB.pts.filter(function(p){return p.ses.some(function(x){return x.S.ex})})[0];
+  if(exP){var exS=exP.ses.filter(function(x){return x.S.ex})[0];switchTo(exP.id,exS.id)}else newPatient();
   S=fresh();S.ex=true;S.pt={nm:"Camille (exemple)",date:today(),age:"41",sx:"f",tl:"168",po:"63"};
   function set(l,v,f,x){var id=byLabel(l);if(!id)return;S.a[id]={v:v,f:f||0,x:x||""}}
   var T={"Motif principal de consultation":"Fatigue persistante, ballonnements et sommeil haché depuis un an.","Objectif du consultant":"Retrouver de l’énergie et digérer sans inconfort.","Depuis quand / chronologie ?":"Depuis un changement de poste il y a 14 mois.","Qualité du sommeil (0-10)":"4","Fatigue estimée (0-10)":"7","Stress professionnel (0-10)":"8","Eau bue par jour (litres)":"0.8","Plaisir de manger (0-10)":"6","Café / thé / tisanes":"4 cafés par jour, dont un à 16 h","Cadre des repas":"Déjeuner devant l’ordinateur, dîner tardif"};
@@ -1316,6 +1387,14 @@ document.addEventListener("click",function(e){
   if(act==="plrem"){var n=+el.getAttribute("data-n");S.plan[n]=S.plan[n]||{};S.plan[n].rem=remChosen(n+1).join(" ; ");save();render();return}
   if(act==="rt"){var t=+el.getAttribute("data-t"),ix=S.rt.indexOf(t);if(ix>=0)S.rt.splice(ix,1);else S.rt.push(t);UI.remMax=30;save();render();return}
   if(el.id==="bMore"){UI.remMax+=30;$("remres").innerHTML=remResultsH();return}
+  if(el.id==="bNewPat"){newPatient();go("entretien");toast("Nouveau patient créé");return}
+  var pa=el.getAttribute&&el.getAttribute("data-pact");
+  if(pa){var pp=el.getAttribute("data-p"),ss=el.getAttribute("data-s");
+    if(pa==="op"){switchTo(pp,ss);go("entretien");return}
+    if(pa==="ns"){newSession(pp);go("entretien");toast("Nouvelle séance créée à partir de la précédente");return}
+    if(pa==="ds"){if(UI.arm!=="s"+ss){UI.arm="s"+ss;$("plist").innerHTML=patCards();return}UI.arm="";delSession(pp,ss);render();toast("Séance supprimée");return}
+    if(pa==="dp"){if(UI.arm!=="p"+pp){UI.arm="p"+pp;$("plist").innerHTML=patCards();return}UI.arm="";delPatient(pp);render();toast("Patient supprimé");return}
+  }
   if(el.id==="bPrintM"){var fm=$("mdoc");try{fm.contentWindow.focus();fm.contentWindow.print()}catch(_){toast("Impression indisponible ici : utilisez la version hébergée")}return}
   if(el.id==="bVar"){S.mn=S.mn||{ex:{},seed:0};S.mn.seed=(S.mn.seed||0)+1;save();var mf2=$("mdoc");if(mf2)mf2.srcdoc=menusDoc();toast("Nouvelle variante");return}
   if(el.id==="bCopyM"){copyText(menusText());return}
@@ -1326,7 +1405,8 @@ document.addEventListener("click",function(e){
 });
 document.addEventListener("input",function(e){
   var t=e.target,g=function(a){return t.getAttribute&&t.getAttribute(a)};
-  if(g("data-pt")){S.pt[g("data-pt")]=t.value;save();if(/^(tl|po)$/.test(g("data-pt"))){var b=bmi(S.pt.tl,S.pt.po);if($("imcv"))$("imcv").textContent=b==null?"–":f1(b)}if(g("data-pt")==="sx")render();return}
+  if(t.id==="pq"){UI.pq=t.value;$("plist").innerHTML=patCards();return}
+  if(g("data-pt")){S.pt[g("data-pt")]=t.value;save();chrome();if(/^(tl|po)$/.test(g("data-pt"))){var b=bmi(S.pt.tl,S.pt.po);if($("imcv"))$("imcv").textContent=b==null?"–":f1(b)}if(g("data-pt")==="sx")render();return}
   if(g("data-pv")){var a=A(g("data-pv"));a.v=t.value;save();chrome();return}
   if(g("data-px")){A(g("data-px")).x=t.value;save();return}
   if(g("data-pn")){A(g("data-pn")).n=t.value;save();return}
@@ -1346,17 +1426,18 @@ document.addEventListener("change",function(e){
   if(t.id==="rsrc"){S.rsrc=t.value;UI.remMax=30;save();$("remres").innerHTML=remResultsH();return}
   if(g("data-pt")==="sx"){S.pt.sx=t.value;save();render()}
 });
-$("bExport").addEventListener("click",function(){var j=JSON.stringify(S);$("bk").value=j;copyText(j,$("bk"))});
-$("bImport").addEventListener("click",function(){try{var p=JSON.parse($("bk").value);if(!p||!p.a)throw 0;S=Object.assign(fresh(),p);S.pt=Object.assign(fresh().pt,S.pt||{});save();render();toast("Dossier restauré")}catch(e){toast("Texte de sauvegarde invalide")}});
+$("bExport").addEventListener("click",function(){save();clearTimeout(saveT);persist();var j=JSON.stringify(DB);$("bk").value=j;copyText(j,$("bk"))});
+$("bImport").addEventListener("click",function(){
+  try{var p=JSON.parse($("bk").value);var n=0;
+    if(p&&p.pts){p.pts.forEach(function(q){if(!q||!q.ses||!q.ses.length)return;q.ses=q.ses.map(function(x){return {id:x.id||uid(),S:normS(x.S)}});var ex=findP(q.id);if(ex){q.ses.forEach(function(x){var k=ex.ses.map(function(y){return y.id}).indexOf(x.id);if(k>=0)ex.ses[k]=x;else ex.ses.push(x)})}else DB.pts.push(q);n++})}
+    else if(p&&p.a){var pid=uid(),sid=uid();DB.pts.push({id:pid,ses:[{id:sid,S:normS(p)}]});switchTo(pid,sid);n=1}
+    else throw 0;
+    findSes(DB.cur)||(DB.cur={p:DB.pts[0].id,s:DB.pts[0].ses[0].id});S=findSes(DB.cur).S;persist();render();toast(n+(n>1?" patients restaurés":" patient restauré"))}catch(e){toast("Texte de sauvegarde invalide")}});
 $("bExample").addEventListener("click",loadExample);
-var resetArmed=false;
-$("bReset").addEventListener("click",function(){
-  var b=$("bReset");
-  if(!resetArmed){resetArmed=true;b.textContent="Confirmer l’effacement du dossier";setTimeout(function(){resetArmed=false;b.textContent="Nouveau dossier"},4000);return}
-  resetArmed=false;b.textContent="Nouveau dossier";S=fresh();$("bk").value="";UI.sec="M";try{localStorage.removeItem(KEY)}catch(e){}go("entretien");toast("Nouveau dossier créé");
-});
+$("bReset").addEventListener("click",function(){newPatient();go("entretien");toast("Nouveau patient créé")});
+$("bPat").addEventListener("click",function(){go("patients")});
 window.addEventListener("hashchange",function(){var h=fromHash();if(h&&h!==UI.tab){UI.tab=h;render()}});
-UI.tab=fromHash()||"entretien";
+UI.tab=fromHash()||(DB.pts.length>1?"patients":"entretien");
 render();
 })();
 </script>
