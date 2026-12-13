@@ -1,0 +1,564 @@
+<title>Analyse de biologie</title>
+<meta name="claude:search" content="Outil pour naturopathe : saisir les résultats d'une prise de sang (bilan standard, électrophorèse des protéines, ionogramme), ajuster les normes du laboratoire, puis obtenir conséquences possibles, causes possibles et pistes naturopathiques, avec lecture d'ensemble et export Word.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: parcours en une colonne de 720px, une page par thème. Palette de la charte de la praticienne : bleu électrique, turquoise, vert, rose, menthe sur fond crème. */
+:root{
+  --bg:#FFF6EE; --surface:#FFFFFF; --ink:#16204A; --muted:#566079; --line:#EBD9C8;
+  --accent:#2B3DFF; --accent-ink:#FFFFFF; --accent-soft:#E6E9FF;
+  --teal:#1EB4BB; --teal-soft:#D3F1F2; --leaf:#2A7548; --mint:#BFE3C8; --rose:#FFC8D4;
+  --warm:#D9566F; --warm-soft:#FFE6EC; --deco1:#BFE3C8; --deco2:#FFC8D4;
+  --warn:#8A3F0E; --warn-bg:#FFEBD8; --alert:#A3243B; --alert-bg:#FFDDE4;
+  --ok:#1F5E3A; --ok-bg:#DDF1E3; --bar:#2B3DFF; --bar-bg:#E4E9F2;
+  --font-body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-display:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F1A30; --surface:#172445; --ink:#F2F5FF; --muted:#AEB8D6; --line:#2B3A6A;
+  --accent:#8F9CFF; --accent-ink:#0F1A30; --accent-soft:#222F69;
+  --teal:#4FD0D6; --teal-soft:#16414A; --leaf:#8FD3A6; --mint:#1D4030; --rose:#4A2433;
+  --warm:#FF9DB0; --warm-soft:#4A2433; --deco1:#16414A; --deco2:#3A2440;
+  --warn:#FFB98A; --warn-bg:#443020; --alert:#FFA9B8; --alert-bg:#4A1D2C;
+  --ok:#9BDDB4; --ok-bg:#1D3F2D; --bar:#8F9CFF; --bar-bg:#27346A;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1A30; --surface:#172445; --ink:#F2F5FF; --muted:#AEB8D6; --line:#2B3A6A;
+  --accent:#8F9CFF; --accent-ink:#0F1A30; --accent-soft:#222F69;
+  --teal:#4FD0D6; --teal-soft:#16414A; --leaf:#8FD3A6; --mint:#1D4030; --rose:#4A2433;
+  --warm:#FF9DB0; --warm-soft:#4A2433; --deco1:#16414A; --deco2:#3A2440;
+  --warn:#FFB98A; --warn-bg:#443020; --alert:#FFA9B8; --alert-bg:#4A1D2C;
+  --ok:#9BDDB4; --ok-bg:#1D3F2D; --bar:#8F9CFF; --bar-bg:#27346A;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 100% 0,var(--deco1) 0 180px,transparent 181px),radial-gradient(circle at 0 100%,var(--deco2) 0 160px,transparent 161px)}
+.eyebrow{display:block;font-size:11.5px;letter-spacing:.18em;font-weight:700;color:var(--accent);text-transform:uppercase}
+.exwarn{font-size:13px;color:var(--warn);background:var(--warn-bg);border-radius:8px;padding:6px 10px;margin-top:10px;font-weight:600}
+.ex-note{background:var(--warm-soft);border-left:4px solid var(--warm)}
+.wrap{max-width:860px;margin:0 auto}
+h1,h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line);
+  margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px))) calc(-1 * max(16px,env(safe-area-inset-right,0px)));
+  padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.top .wrap{padding-block:10px 0}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand h1{font-family:var(--font-display);font-weight:800;font-size:25px;letter-spacing:-.015em;line-height:1.1}
+.brand .sub{color:var(--muted);font-size:12.5px}
+.badge-ex{background:var(--warn-bg);color:var(--warn);font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px}
+.prog{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.prog .track{flex:1;height:5px;background:var(--bar-bg);border-radius:9px;overflow:hidden;min-width:60px}
+.prog .fill{height:100%;background:var(--accent);width:0;transition:width .25s}
+.tabs{display:flex;gap:2px;margin-top:6px;overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:9px 12px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tabs button[aria-current="page"]{color:var(--accent);border-bottom-color:var(--accent)}
+.alertbar{background:var(--alert-bg);color:var(--alert);font-weight:600;font-size:13.5px;padding:8px 12px;border-radius:8px;margin:8px 0 2px}
+
+main{padding-top:20px;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h2{font-family:var(--font-display);font-weight:700;font-size:20px;letter-spacing:-.01em;line-height:1.2;margin-bottom:4px}
+.lead{color:var(--muted);font-size:13.5px}
+.note{background:var(--accent-soft);color:var(--ink);border-radius:8px;padding:10px 12px;font-size:13px}
+.note.warn{background:var(--warn-bg);color:var(--warn)}
+.note.alert{background:var(--alert-bg);color:var(--alert);font-weight:600}
+.note b{font-weight:700}
+
+/* dossier */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 12px;margin-top:12px}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld label{font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.fld input,.fld select,.fld textarea{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px 9px;width:100%;min-width:0}
+.fld textarea{resize:vertical;min-height:64px}
+.span-all{grid-column:1/-1}
+
+/* sections chips */
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer;font-weight:500;font-size:13px}
+.chip small{color:var(--muted);margin-left:5px}
+.chip[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip[aria-current="true"] small{color:var(--accent-ink);opacity:.85}
+.chip.done small{color:var(--ok)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 14px;font-size:12.5px;color:var(--muted)}
+.legend b{color:var(--ink)}
+.sechead h2{margin-bottom:2px}
+
+/* items */
+.items{display:flex;flex-direction:column;gap:12px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+.qhead{display:flex;gap:10px;align-items:baseline}
+.qid{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);background:var(--bg);padding:2px 6px;border-radius:5px;flex:none}
+.qhead h3{font-size:15.5px;font-weight:600;line-height:1.4}
+.explore{margin:6px 0 10px;font-size:13px;color:var(--muted)}
+.scores{display:flex;gap:6px;flex-wrap:wrap}
+.scores button{min-width:48px;height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;font-size:15px}
+.scores button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.scores button.nd{font-weight:500;font-size:13px}
+.scores button.nd[aria-pressed="true"]{background:var(--muted);border-color:var(--muted);color:var(--surface)}
+.more{margin-top:10px}
+.more summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);padding:4px 0}
+.more .grid2{margin-top:8px}
+.poles{display:flex;gap:6px;flex-wrap:wrap}
+.poles button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px}
+.poles button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.pager{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:99px;padding:10px 20px;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--alert-bg);color:var(--alert);border:1px solid var(--alert)}
+
+/* results */
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px}
+.meter .lab{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.meter .lab b{color:var(--ink)}
+.meter .track{height:7px;background:var(--bar-bg);border-radius:9px;overflow:hidden;margin-top:4px}
+.meter .fill{height:100%;background:var(--accent)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.k-hi{background:var(--accent);color:var(--accent-ink)}
+.k-mid{background:var(--accent-soft);color:var(--accent)}
+.k-lo{background:var(--bar-bg);color:var(--muted)}
+.k-nd{border:1px dashed var(--muted);color:var(--muted)}
+.k-warn{background:var(--warn-bg);color:var(--warn)}
+.k-alert{background:var(--alert-bg);color:var(--alert)}
+.k-psy{background:var(--ok-bg);color:var(--ok)}
+.bars{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.bar{display:grid;grid-template-columns:130px 1fr 150px;gap:10px;align-items:center;font-size:13.5px}
+.bar .nm{font-weight:600}
+.bar .nm small{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
+.bar .tr{position:relative;height:12px;background:var(--bar-bg);border-radius:4px}
+.bar .tr i{position:absolute;inset:0 auto 0 0;background:var(--bar);border-radius:4px}
+.bar .tr u{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--muted);opacity:.7;text-decoration:none}
+.bar .lv{font-size:12.5px;color:var(--muted)}
+.bar .lv b{color:var(--ink)}
+.axis{display:grid;grid-template-columns:130px 1fr 150px;gap:10px;font-size:11px;color:var(--muted);margin-top:4px}
+.axis div{position:relative;height:14px}
+.axis span{position:absolute;transform:translateX(-50%)}
+.hyp{display:flex;flex-direction:column;gap:10px}
+.hhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.hhead h3{font-size:17px;font-weight:600;line-height:1.3;flex:1;min-width:200px}
+.hsum{font-size:14px}
+.sub-t{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--muted);margin-top:4px}
+.evi{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.evi li{display:grid;grid-template-columns:26px 1fr;gap:8px;font-size:13.5px}
+.evi .sc{width:24px;height:24px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-weight:700;display:grid;place-items:center;font-size:13px}
+.evi .tags{display:block;color:var(--muted);font-size:12px}
+.evi q{display:block;color:var(--ink);font-size:12.5px;font-style:italic;quotes:"« " " »"}
+.corr{font-size:12.5px;color:var(--muted)}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.dual .meter .fill.alt{background:var(--warn)}
+
+.pends{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--muted);margin:2px 0 8px}
+.pends span{max-width:48%}
+.pends span:last-child{text-align:right}
+.pslide{margin-top:8px}
+.ptrack{position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--bar-bg) 50%,var(--warn))}
+.ptrack i{position:absolute;top:-5px;width:6px;height:20px;border-radius:3px;background:var(--ink);transform:translateX(-50%)}
+/* psy */
+.psygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px;margin-top:12px}
+
+/* cr */
+.cr textarea{width:100%;min-height:520px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.55;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+footer{margin-top:26px;font-size:12.5px;color:var(--muted)}
+footer .row{margin-top:8px}
+footer textarea{width:100%;min-height:90px;margin-top:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.toast.on{opacity:1}
+
+@media (max-width:640px){
+  .bar,.axis{grid-template-columns:1fr}
+  .axis>div:first-child,.axis>div:last-child{display:none}
+  .dual{grid-template-columns:1fr}
+  .brand h1{font-size:23px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.rc-grid{display:grid;gap:10px;margin-top:12px}
+.rc{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--surface)}
+.rc.on{background:var(--accent-soft);border-color:transparent}
+.rc h4{font-size:15px;font-weight:800;margin:0}.rc p{font-size:14px;color:var(--muted);margin-top:4px}
+.rc .lv,.nd .lv{float:right;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--warm-soft);color:var(--ink);margin-left:8px}
+.rc .tr{height:6px;border-radius:99px;background:var(--line);margin-top:8px;overflow:hidden}.rc .tr i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.rc-more{margin-top:14px}.rc-more summary,.nd summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.nd{border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:10px;background:var(--surface)}.nd[open]{background:var(--accent-soft)}
+.nd p{margin-top:10px}.nd .tips{margin:10px 0 0 18px;padding:0}.nd .tips li{margin-top:6px}.nd .keep{font-size:14px;color:var(--muted);border-left:3px solid var(--line);padding-left:12px}
+.rc-grid2{display:grid;gap:18px}@media(min-width:900px){.rc-grid2{grid-template-columns:1fr 1fr;align-items:start}}
+table.suivi{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}table.suivi th,table.suivi td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl{overflow-x:auto}
+table.suivi{min-width:560px}table.suivi th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+table.bio{min-width:760px}table.bio small{color:var(--muted)}
+.mini-in{width:84px;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+.pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.alert{background:var(--alert-bg);color:var(--alert)}
+.btn.sm{padding:5px 12px;font-size:13px}
+.btn.ghost[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tag{display:inline-block;background:var(--teal-soft);color:var(--ink);border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;margin-left:4px;vertical-align:middle}
+.subh{font-size:14px;font-weight:800;margin:10px 0 -2px;color:var(--ink)}.subh small{font-weight:500;color:var(--muted);margin-left:6px}
+.sysd{padding:0}.sysd>summary{cursor:pointer;padding:14px 16px;display:flex;justify-content:space-between;gap:10px}.sysd>:not(summary){margin:0 16px 14px}
+.sysd h4{font-size:13px;margin:0 0 4px}.sysd ul.plain{margin:0;padding-left:18px;font-size:14px}
+ul.plain{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
+.stack{display:flex;flex-direction:column;gap:8px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14.5px}.check input{margin-top:3px;width:18px;height:18px;accent-color:var(--accent);flex:none}
+.wrapc{flex-wrap:wrap;overflow:visible}
+.rem .why{font-size:14px;margin-top:6px}
+.rdoc{width:100%;height:78vh;min-height:520px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.badge-ex{margin-left:6px}
+
+.patchip{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:var(--teal-soft,#D3F1F2);border:0;border-radius:12px;padding:8px 14px;font-weight:600;font-size:14px;text-align:left;cursor:pointer;color:var(--ink)}
+.patchip span:last-child{font-size:12.5px;color:var(--accent);white-space:nowrap}
+.pat.cur{border-color:var(--accent)}
+.seslist{display:flex;flex-direction:column;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.ses{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ses.on{border-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:8px}
+.fl{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px}
+.fl input,.fl select,.fl textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-weight:400;font-size:15px}
+.muted{color:var(--muted);font-size:13.5px}
+main{display:flex;flex-direction:column;gap:14px;padding-block:16px}
+.grp{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:18px 0 4px}
+.nw{white-space:nowrap}.nw .mini-in{width:76px}
+.bcard{border:1px solid var(--line);border-left:5px solid var(--alert);border-radius:10px;padding:12px 14px;margin-top:10px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.bcard.soft{border-left-color:var(--warn)}.bcard.pat{border-left-color:var(--teal)}
+.bcard p{margin:0;font-size:14.5px}.bhead{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+textarea#out{width:100%;min-height:90px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.toast.on{opacity:1}
+@media print{.top,.actions,#out,.toast{display:none}}
+</style></head><body>
+<header class="top"><div class="wrap"><div class="brand"><h1>Analyse de biologie</h1><span class="sub">Conséquences, causes possibles et pistes naturopathiques</span></div>
+<div class="actions" style="padding-block:10px"><button class="btn sm" id="bCopy">Copier l’analyse</button><button class="btn sm ghost" id="bDocx">Enregistrer en Word (.docx)</button><button class="btn sm ghost" id="bEx">Exemple fictif</button><button class="btn sm danger" id="bNew">Nouvelle analyse</button></div></div></header>
+<main class="wrap"><div id="view"></div>
+<div class="card"><h2>Texte à copier</h2><p class="muted">L’analyse copiée apparaît ici. Les saisies restent sur cet appareil (navigateur) : utilisez des initiales si l’appareil est partagé.</p><textarea id="out" readonly aria-label="Analyse en texte"></textarea></div></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+var BIO=[{"n":"Hémoglobine","w":"Anémie, fatigue, essoufflement","u":"g/dL","lo":12,"hi":16,"hl":13,"hh":15,"note":"Sexe, âge, grossesse et altitude modifient l’interprétation."},{"n":"Ferritine","w":"Réserves en fer, fatigue, cheveux, règles","u":"µg/L","lo":15,"hi":150,"hl":50,"hh":100,"note":"Repère santé pédagogique, non universel."},{"n":"VGM / MCV","w":"Orientation d’une anémie","u":"fL","lo":80,"hi":100,"hl":85,"hh":95,"note":"À croiser avec hémoglobine, ferritine, B12 et folates."},{"n":"CRP","w":"Inflammation","u":"mg/L","lo":0,"hi":5,"hl":0,"hh":1,"note":"Une CRP basse n’exclut pas une problématique clinique."},{"n":"Leucocytes","w":"Réponse immunitaire","u":"G/L","lo":4,"hi":10,"hl":5,"hh":8,"note":"Interprétation avec formule leucocytaire."},{"n":"Plaquettes","w":"Hémostase","u":"G/L","lo":150,"hi":400,"hl":200,"hh":350,"note":"Avis médical si valeur très éloignée."},{"n":"Glycémie à jeun","w":"Métabolisme glucidique","u":"g/L","lo":0.7,"hi":1.1,"hl":0.75,"hh":0.95,"note":"Jeûne et contexte à confirmer."},{"n":"HbA1c","w":"Équilibre glycémique moyen","u":"%","lo":4,"hi":5.6,"hl":4.5,"hh":5.3,"note":"Les objectifs dépendent du contexte médical."},{"n":"Insuline à jeun","w":"Résistance à l’insuline, à contextualiser","u":"mUI/L","lo":2,"hi":25,"hl":3,"hh":10,"note":"Repère exploratoire, non diagnostique seul."},{"n":"Cholestérol total","w":"Risque cardiovasculaire global","u":"g/L","lo":0,"hi":2,"hl":0,"hh":2,"note":"La cible LDL dépend du risque cardiovasculaire global."},{"n":"LDL-cholestérol","w":"Risque cardiovasculaire","u":"g/L","lo":0,"hi":1.6,"hl":0,"hh":1.15,"note":"Cibles adaptées au niveau de risque."},{"n":"HDL-cholestérol","w":"Profil lipidique","u":"g/L","lo":0.4,"hi":1,"hl":0.6,"hh":1,"note":"Valeur à interpréter avec le profil complet."},{"n":"Triglycérides","w":"Profil lipidique / métabolisme","u":"g/L","lo":0,"hi":1.5,"hl":0,"hh":1,"note":"À interpréter à jeun si demandé."},{"n":"ASAT / AST","w":"Foie / muscle","u":"U/L","lo":0,"hi":35,"hl":0,"hh":25,"note":"Interprétation avec ALAT, GGT et contexte."},{"n":"ALAT / ALT","w":"Foie","u":"U/L","lo":0,"hi":45,"hl":0,"hh":30,"note":"Les intervalles varient selon le laboratoire."},{"n":"GGT","w":"Foie / voies biliaires","u":"U/L","lo":0,"hi":60,"hl":0,"hh":30,"note":"Sexe et laboratoire à prendre en compte."},{"n":"Créatinine","w":"Fonction rénale","u":"µmol/L","lo":45,"hi":110,"hl":60,"hh":90,"note":"Dépend du sexe et de la masse musculaire."},{"n":"DFG estimé","w":"Fonction rénale","u":"mL/min/1,73 m²","lo":60,"hi":130,"hl":90,"hh":120,"note":"Ne pas interpréter sans le contexte médical."},{"n":"TSH","w":"Régulation thyroïdienne","u":"mUI/L","lo":0.4,"hi":4,"hl":0.5,"hh":2.5,"note":"Grossesse, âge et traitement modifient les cibles."},{"n":"T4 libre","w":"Thyroïde","u":"ng/dL","lo":0.8,"hi":1.8,"hl":1,"hh":1.5,"note":"Unités parfois exprimées en pmol/L."},{"n":"Vitamine D 25-OH","w":"Statut vitaminique","u":"ng/mL","lo":30,"hi":100,"hl":40,"hh":60,"note":"Le seuil de suffisance dépend des recommandations et du contexte."},{"n":"Vitamine B12","w":"Hématologie, système nerveux","u":"pg/mL","lo":200,"hi":900,"hl":400,"hh":700,"note":"À croiser avec MMA/homocystéine si nécessaire."},{"n":"Folates / B9","w":"Hématologie, grossesse, fatigue","u":"ng/mL","lo":3,"hi":17,"hl":8,"hh":15,"note":"Interprétation avec B12."},{"n":"Magnésium sérique","w":"Neuromusculaire, fatigue","u":"mmol/L","lo":0.7,"hi":1,"hl":0.8,"hh":0.95,"note":"Le sérum ne reflète pas toujours les réserves tissulaires."},{"n":"Zinc","w":"Immunité, peau, phanères","u":"mg/L","lo":0.7,"hi":1.3,"hl":0.9,"hh":1.2,"note":"Méthode et prélèvement à vérifier."},{"n":"Homocystéine","w":"Métabolisme B12/B9/B6, cardiovasculaire","u":"µmol/L","lo":5,"hi":15,"hl":6,"hh":10,"note":"À interpréter avec B12, folates et fonction rénale."},{"n":"Acide urique","w":"Métabolisme purines, goutte","u":"mg/dL","lo":2.4,"hi":7,"hl":3.5,"hh":6,"note":"Sexe et antécédents de goutte à intégrer."},{"n":"Protéines totales","w":"Réserves protéiques, hydratation, inflammation","u":"g/L","lo":57,"hi":82,"hl":57,"hh":82,"note":"Repère = intervalle du laboratoire (Biogroup, électrophorèse capillaire). Valeurs à lire avec l’électrophorèse complète."},{"n":"Albumine (g/L)","w":"Nutrition, foie, reins, inflammation","u":"g/L","lo":40.2,"hi":47.6,"hl":40.2,"hh":47.6,"note":"Repère = intervalle du laboratoire (Biogroup, électrophorèse capillaire). Valeurs à lire avec l’électrophorèse complète."},{"n":"Alpha-1 globulines","w":"Phase inflammatoire","u":"g/L","lo":2.1,"hi":3.5,"hl":2.1,"hh":3.5,"note":"Repère = intervalle du laboratoire (Biogroup, électrophorèse capillaire). Valeurs à lire avec l’électrophorèse complète."},{"n":"Alpha-2 globulines","w":"Phase inflammatoire, reins","u":"g/L","lo":5.1,"hi":8.5,"hl":5.1,"hh":8.5,"note":"Repère = intervalle du laboratoire (Biogroup, électrophorèse capillaire). Valeurs à lire avec l’électrophorèse complète."},{"n":"Bêta-1 globulines","w":"Transport du fer (transferrine)","u":"g/L","lo":3.4,"hi":5.2,"hl":3.4,"hh":5.2,"note":"Repère = intervalle du laboratoire (Biogroup, électrophorèse capillaire). Valeurs à lire avec l’électrophorèse complète."},{"n":"Bêta-2 globulines","w":"Immunité, inflammation, foie","u":"g/L","lo":2.3,"hi":4.7,"hl":2.3,"hh":4.7,"note":"Repère = intervalle du laboratoire (Biogroup, électrophorèse capillaire). Valeurs à lire avec l’électrophorèse complète."},{"n":"Gamma globulines","w":"Immunité, inflammation chronique","u":"g/L","lo":null,"hi":null,"hl":null,"hh":null,"note":"Norme du laboratoire à saisir : elle n’est pas préremplie."},{"n":"Sodium sérique","w":"Hydratation, équilibre hydro-électrolytique","u":"mmol/L","lo":136,"hi":145,"hl":136,"hh":145,"note":"Repère = intervalle du laboratoire (potentiométrie indirecte)."},{"n":"Potassium sérique","w":"Muscles, cœur, reins","u":"mmol/L","lo":3.5,"hi":5.1,"hl":3.5,"hh":5.1,"note":"Repère = intervalle du laboratoire. Un prélèvement hémolysé peut fausser la valeur."}];
+/* ===== Biologie : conséquences possibles, causes possibles et pistes naturopathiques (non diagnostique, sans dose) ===== */
+var BIOG=["Hématologie","Fer et inflammation","Protéines sériques (électrophorèse)","Ionogramme et minéraux","Glucides","Lipides","Foie","Reins et urate","Thyroïde","Vitamines et micronutriments"];
+var BIOGRP={"Hémoglobine":0,"VGM / MCV":0,"Leucocytes":0,"Plaquettes":0,"Ferritine":1,"CRP":1,"Protéines totales":2,"Albumine (g/L)":2,"Alpha-1 globulines":2,"Alpha-2 globulines":2,"Bêta-1 globulines":2,"Bêta-2 globulines":2,"Gamma globulines":2,"Sodium sérique":3,"Potassium sérique":3,"Magnésium sérique":3,"Glycémie à jeun":4,"HbA1c":4,"Insuline à jeun":4,"Cholestérol total":5,"LDL-cholestérol":5,"HDL-cholestérol":5,"Triglycérides":5,"ASAT / AST":6,"ALAT / ALT":6,"GGT":6,"Créatinine":7,"DFG estimé":7,"Acide urique":7,"TSH":8,"T4 libre":8,"Vitamine D 25-OH":9,"Vitamine B12":9,"Folates / B9":9,"Zinc":9,"Homocystéine":9};
+var BIOX={
+"Hémoglobine":{
+ lo:{c:"Moins d’oxygène transporté : fatigue, essoufflement à l’effort, pâleur, vertiges, froid, difficulté à se concentrer.",k:"Manque de fer (règles abondantes, apports faibles, mauvaise absorption, saignement discret), carence en B12 ou B9, inflammation chronique, maladie digestive (cœliaque, Crohn), grossesse, maladie rénale.",n:"Aliments riches en fer (viande, poisson, œufs) et fer végétal associé à de la vitamine C ; café et thé loin des repas ; soutien de la digestion et de l’acidité gastrique ; compléter en fer, B9 ou B12 seulement selon le bilan et avec le médecin.",o:"En parler au médecin pour chercher la cause."},
+ hi:{c:"Sang plus concentré : maux de tête, teint rouge, risque circulatoire.",k:"Déshydratation, tabac, altitude, apnée du sommeil, maladie pulmonaire, trouble sanguin.",n:"Hydratation régulière, arrêt du tabac, sommeil de qualité.",o:"Avis médical."}},
+"VGM / MCV":{
+ lo:{c:"Globules rouges plus petits : évoque souvent un manque de fer, parfois un trait génétique.",k:"Carence en fer, saignements, inflammation chronique, thalassémie.",n:"Voir la ferritine : alimentation riche en fer, vitamine C, soutien digestif.",o:"À croiser avec l’hémoglobine et la ferritine par le médecin."},
+ hi:{c:"Globules rouges plus gros : évoque un manque de B12 ou de B9, ou une cause hépatique ou thyroïdienne.",k:"Carence en B12 ou B9, alcool, hypothyroïdie, maladie du foie, certains médicaments.",n:"Légumes verts, légumineuses, œufs, poisson, viande ; réduire l’alcool ; soutenir la digestion.",o:"Avis médical : doser B12, B9 et TSH."}},
+"Leucocytes":{
+ lo:{c:"Défenses plus fragiles : infections plus fréquentes, fatigue.",k:"Infection virale récente, médicaments, carences (B12, B9, cuivre, zinc), maladie auto-immune, trouble de la moelle.",n:"Alimentation riche en protéines et micronutriments, sommeil, repos après infection, gestion du stress.",o:"Contrôle et avis médical."},
+ hi:{c:"Réaction à une infection, une inflammation ou un stress physique.",k:"Infection, inflammation, tabac, stress intense, corticoïdes, effort récent, allergie.",n:"Mode de vie anti-inflammatoire, arrêt du tabac, sommeil.",o:"Avis médical si persistant, avec fièvre ou fatigue marquée."}},
+"Plaquettes":{
+ lo:{c:"Risque de saignements ou d’ecchymoses faciles.",k:"Infection virale, médicaments, alcool, carence en B12 ou B9, maladie auto-immune ou hépatique.",n:"Éviter l’alcool et les plantes ou compléments qui fluidifient le sang (ail, ginkgo, fortes doses d’oméga-3 ou de curcuma) sans avis médical.",o:"Avis médical, rapide si bleus ou saignements."},
+ hi:{c:"Sang plus épais, risque de caillot rare.",k:"Inflammation, carence en fer, infection, après chirurgie.",n:"Traiter la cause (fer, inflammation) avec le médecin ; bonne hydratation.",o:"Avis médical."}},
+"Ferritine":{
+ lo:{c:"Réserves en fer basses : fatigue, essoufflement, chute de cheveux, ongles cassants, jambes sans repos, baisse de concentration, souvent avant l’anémie.",k:"Règles abondantes, apports insuffisants, malabsorption (gluten, inflammation digestive, faible acidité gastrique), dons du sang, sport intense, grossesse, saignement digestif discret.",n:"Aliments riches en fer avec vitamine C, café et thé à distance des repas, repas calmes et bien mastiqués ; complément en fer seulement après avis médical, avec contrôle.",o:"En parler au médecin pour chercher la cause."},
+ hi:{c:"Réserves élevées, mais aussi marqueur d’inflammation, de foie gras ou de syndrome métabolique ; rarement surcharge en fer.",k:"Inflammation (elle monte comme la CRP), stéatose hépatique, alcool, syndrome métabolique, surcharge en fer d’origine génétique.",n:"Réduire alcool et sucres rapides, soutenir le foie par l’alimentation (légumes amers, crucifères), activité régulière ; ne pas compléter en fer.",o:"Avis médical : coefficient de saturation de la transferrine à demander."}},
+"CRP":{
+ hi:{c:"Inflammation ou infection, ou inflammation de bas grade : fatigue, douleurs, récupération lente.",k:"Infection récente, maladie inflammatoire (articulaire, intestinale), surpoids abdominal, tabac, sommeil court, stress chronique, problème dentaire, auto-immunité.",n:"Alimentation méditerranéenne, petits poissons gras, légumes colorés ; limiter sucres rapides, ultra-transformés et alcool ; sommeil, activité douce, gestion du stress ; oméga-3 ou curcuma seulement à valider avec le médecin.",o:"Médecin si persistante ou élevée ; consulter vite en cas de fièvre ou de douleur importante."}},
+"Protéines totales":{
+ lo:{c:"Réserves protéiques faibles : œdèmes, fatigue, perte musculaire, cicatrisation lente.",k:"Apports insuffisants, malabsorption, maladie du foie, perte rénale ou digestive, inflammation importante.",n:"Protéines digestes à chaque repas, mastication lente, petits repas fréquents si l’appétit est faible, soutien de la digestion.",o:"Avis médical : lire avec l’albumine et l’électrophorèse."},
+ hi:{c:"Sang concentré ou excès de globulines : déshydratation, inflammation chronique, parfois anomalie des gammaglobulines.",k:"Déshydratation, inflammation ou infection chronique, maladie auto-immune, gammapathie.",n:"Hydratation régulière ; mode de vie anti-inflammatoire ; interpréter avec l’électrophorèse.",o:"Avis médical."}},
+"Albumine (g/L)":{
+ lo:{c:"Moins de protéine de transport : œdèmes, fatigue, cicatrisation lente, moins bon transport des nutriments et des médicaments.",k:"Dénutrition protéique, inflammation (l’albumine baisse), maladie du foie, perte rénale ou digestive de protéines, malabsorption.",n:"Protéines digestes en quantité suffisante, repas fractionnés, soutien de la digestion et de l’absorption, apaisement de l’inflammation avec le médecin.",o:"Avis médical : recherche de protéines dans les urines, bilan du foie, inflammation."},
+ hi:{c:"Le plus souvent une déshydratation.",k:"Hydratation insuffisante, sueurs, diarrhée.",n:"Boire régulièrement, adapter l’hydratation à l’effort et à la chaleur.",o:"Contrôle si persistant."}},
+"Alpha-1 globulines":{
+ hi:{c:"Marqueur d’inflammation aiguë ou chronique.",k:"Infection, inflammation, grossesse ou traitement œstrogénique, maladie du foie.",n:"Mode de vie anti-inflammatoire : alimentation méditerranéenne, sommeil, gestion du stress, arrêt du tabac.",o:"À lire avec la CRP et l’alpha-2 ; avis médical si associé."},
+ lo:{c:"Rarement un déficit en alpha-1 antitrypsine (poumon et foie), à confirmer.",k:"Déficit génétique en alpha-1 antitrypsine, dénutrition, maladie du foie.",n:"Aucune piste naturopathique propre ; arrêt du tabac et protection des poumons si déficit confirmé.",o:"Avis médical, surtout avec essoufflement ou antécédents familiaux."}},
+"Alpha-2 globulines":{
+ hi:{c:"Phase inflammatoire, parfois perte de protéines par les reins.",k:"Inflammation ou infection, syndrome néphrotique, diabète, stress physique.",n:"Mode de vie anti-inflammatoire ; hydratation ; limiter sucres rapides et ultra-transformés.",o:"À lire avec la CRP, l’albumine et la créatinine ; avis médical."},
+ lo:{c:"Peut accompagner une destruction de globules rouges ou une maladie du foie.",k:"Hémolyse, maladie hépatique, hyperthyroïdie.",n:"Aucune piste propre ; suivre l’avis médical.",o:"Avis médical."}},
+"Bêta-1 globulines":{
+ hi:{c:"Souvent lié au fer : la transferrine monte quand les réserves en fer sont basses.",k:"Carence en fer, grossesse ou œstrogènes.",n:"Voir la ferritine : fer alimentaire, vitamine C, soutien digestif.",o:"À lire avec la ferritine et l’hémoglobine."},
+ lo:{c:"La transferrine peut baisser en cas d’inflammation, de dénutrition ou de maladie du foie.",k:"Inflammation, dénutrition, maladie hépatique, surcharge en fer.",n:"Alimentation protéique suffisante, apaisement de l’inflammation avec le médecin.",o:"Avis médical."}},
+"Bêta-2 globulines":{
+ hi:{c:"Reflet de l’immunité et de l’inflammation, parfois d’une atteinte du foie ou de l’intestin.",k:"Inflammation chronique, maladie hépatique, maladie digestive, certaines anomalies des immunoglobulines.",n:"Mode de vie anti-inflammatoire, soutien digestif ; rien de plus avant l’avis médical.",o:"Avis médical, à lire avec l’ensemble de l’électrophorèse."},
+ lo:{c:"Rarement significatif seul.",k:"Dénutrition, déficit immunitaire.",n:"Apports protéiques suffisants, sommeil.",o:"À relier au reste de l’électrophorèse."}},
+"Gamma globulines":{
+ hi:{c:"Défenses très actives : inflammation chronique, infection ou maladie auto-immune ; un pic isolé doit être exploré.",k:"Infection chronique, hépatite, maladie auto-immune, maladie du foie, gammapathie.",n:"Mode de vie anti-inflammatoire, sommeil, gestion du stress, soutien digestif ; rien d’immunostimulant avant l’avis médical.",o:"Avis médical : immunofixation si pic ; à interpréter sur le tracé complet."},
+ lo:{c:"Défenses moindres : infections répétées possibles.",k:"Déficit immunitaire, médicaments, perte de protéines (digestive, rénale).",n:"Sommeil, apports protéiques, prévention des infections, gestion du stress.",o:"Avis médical."}},
+"Sodium sérique":{
+ lo:{c:"Maux de tête, nausées, fatigue, crampes, confusion ou chutes si la baisse est marquée.",k:"Excès d’eau bue, diurétiques, vomissements ou diarrhées, certains antidépresseurs, hypothyroïdie, maladie cardiaque, rénale ou hépatique.",n:"Ne pas boire de grandes quantités d’eau d’un coup ; sel alimentaire habituel sauf contre-indication ; chercher la cause avec le médecin.",o:"Avis médical rapide ; urgence en cas de confusion, malaise ou convulsion."},
+ hi:{c:"Soif, bouche sèche, fatigue, irritabilité.",k:"Déshydratation, diarrhée, sueurs, apport en eau insuffisant, diabète.",n:"Boire régulièrement des boissons non sucrées ; vigilance chez les personnes âgées.",o:"Avis médical."}},
+"Potassium sérique":{
+ lo:{c:"Crampes, faiblesse, constipation, palpitations, fatigue.",k:"Diarrhées ou vomissements, diurétiques, laxatifs, réglisse, alimentation pauvre en fruits et légumes, magnésium bas.",n:"Fruits et légumes variés (banane, pomme de terre, légumes verts, légumineuses) ; éviter réglisse, laxatifs et plantes diurétiques ; ne pas compléter sans contrôle.",o:"Avis médical rapide en cas de palpitations."},
+ hi:{c:"Faiblesse musculaire ; troubles du rythme cardiaque possibles.",k:"Insuffisance rénale, médicaments (IEC, sartans, spironolactone, anti-inflammatoires), sels de régime ou compléments de potassium, prélèvement hémolysé.",n:"Ne pas ajouter de potassium (sels de régime, citrates, compléments) ; refaire le prélèvement si doute.",o:"Avis médical rapide."}},
+"Magnésium sérique":{
+ lo:{c:"Crampes, paupière qui saute, nervosité, sommeil léger, fatigue, palpitations.",k:"Stress, sueurs, alimentation pauvre en légumes verts et oléagineux, café, alcool, diarrhées, diurétiques, médicaments pour l’estomac.",n:"Légumes verts, oléagineux, légumineuses, cacao ; respiration et détente ; complément bien toléré avec avis (prudence en insuffisance rénale). Le sérum reflète mal les réserves.",o:"Avis médical si marqué ou avec palpitations."},
+ hi:{c:"Faiblesse, baisse de tension, troubles du rythme (rare).",k:"Insuffisance rénale, compléments ou laxatifs en excès.",n:"Arrêter les compléments en magnésium avec le médecin.",o:"Avis médical."}},
+"Glycémie à jeun":{
+ hi:{c:"Sucre élevé : fatigue après les repas, soif, envies d’uriner, fringales, risque de résistance à l’insuline puis de diabète.",k:"Sucres rapides, sédentarité, surpoids abdominal, sommeil court et stress, foie gras, certains médicaments, diabète.",n:"Repas équilibrés avec protéines, fibres et bonnes graisses ; féculents complets ; fruits entiers plutôt que jus ; marche après les repas ; musculation douce ; sommeil et stress ; compléments (cannelle, chrome) seulement avec avis médical ; berbérine déconseillée par l’ANSES chez les personnes diabétiques et sous traitement.",o:"Avis médical si au-dessus de la norme (à confirmer)."},
+ lo:{c:"Tremblements, sueurs, faim brutale, malaise.",k:"Repas trop espacés, effort prolongé, alcool, médicaments antidiabétiques, troubles hormonaux.",n:"Repas réguliers avec protéines et fibres, collation si besoin.",o:"Avis médical, surtout en cas de malaises."}},
+"HbA1c":{
+ hi:{c:"Glycémie moyenne élevée sur 3 mois : risque cardiovasculaire, fatigue, mauvaise cicatrisation.",k:"Mêmes causes que la glycémie élevée ; diabète.",n:"Mêmes pistes que la glycémie : assiette équilibrée, marche, sommeil, stress.",o:"Avis médical."},
+ lo:{c:"Peut refléter des hypoglycémies, une anémie ou un renouvellement rapide des globules rouges.",k:"Anémie, saignements, hémolyse, hypoglycémies.",n:"Voir l’hémoglobine et la ferritine.",o:"Avis médical."}},
+"Insuline à jeun":{
+ hi:{c:"Résistance à l’insuline probable : prise de poids abdominale, fringales, fatigue après les repas, acné, troubles du cycle.",k:"Sédentarité, surpoids abdominal, sucres rapides, sommeil court, stress, SOPK, foie gras.",n:"Assiette protéines-fibres-bonnes graisses, limiter sucres rapides et grignotage, marche après les repas, musculation, sommeil ; dîner léger et assez tôt.",o:"Avis médical pour interpréter avec la glycémie."},
+ lo:{c:"Rarement significatif seul.",k:"Peut accompagner un diabète de type 1 ou un jeûne prolongé.",n:"Aucune piste propre.",o:"À relier à la glycémie par le médecin."}},
+"Cholestérol total":{
+ hi:{c:"Risque cardiovasculaire sur le long terme, surtout si le LDL est élevé.",k:"Graisses saturées et sucres, sédentarité, hérédité, hypothyroïdie, maladie du foie, diabète.",n:"Fibres solubles (avoine, légumineuses, pommes), oléagineux, huile d’olive, poissons gras, légumes ; limiter charcuteries, fritures, sucres ; activité régulière ; levure de riz rouge déconseillée sans avis médical (monacolines proches des statines, interactions, ANSES) ; phytostérols seulement avec avis médical.",o:"Avis médical avec le risque cardiovasculaire global."},
+ lo:{c:"Rarement un souci seul.",k:"Dénutrition, hyperthyroïdie, maladie du foie, malabsorption.",n:"Apports en bonnes graisses suffisants.",o:"À relier au contexte."}},
+"LDL-cholestérol":{
+ hi:{c:"Dépôts possibles dans les artères sur le long terme.",k:"Graisses saturées, sucres, sédentarité, hérédité, hypothyroïdie, diabète.",n:"Mêmes pistes que le cholestérol total ; avoine, légumineuses, noix, huile d’olive.",o:"Avis médical : la cible dépend du risque cardiovasculaire."},
+ lo:{c:"Rarement un souci seul.",k:"Dénutrition, hyperthyroïdie, traitement.",n:"Aucune piste propre.",o:"À relier au contexte."}},
+"HDL-cholestérol":{
+ lo:{c:"Moindre protection cardiovasculaire ; souvent lié au syndrome métabolique.",k:"Sédentarité, tabac, sucres rapides, surpoids, résistance à l’insuline.",n:"Activité physique régulière, arrêt du tabac, huile d’olive, poissons gras, moins de sucres rapides.",o:"Avis médical avec le reste du profil lipidique."},
+ hi:{c:"En général favorable.",k:"Hérédité, alcool, activité physique.",n:"Aucune.",o:"À relier au contexte."}},
+"Triglycérides":{
+ hi:{c:"Sang chargé en graisses : risque cardiovasculaire, foie gras ; pancréatite si très élevé.",k:"Sucres et alcool, sédentarité, surpoids, résistance à l’insuline, hypothyroïdie, prélèvement non à jeun.",n:"Réduire sucres, alcool, jus de fruits et pâtisseries ; petits poissons gras ; activité régulière ; dîner léger.",o:"Avis médical, rapide si très élevé."}},
+"ASAT / AST":{
+ hi:{c:"Atteinte du foie, des muscles ou du cœur ; souvent aucun symptôme.",k:"Effort intense récent, alcool, foie gras, médicaments, hépatite, plantes ou compléments en excès, maladie musculaire.",n:"Arrêt de l’alcool, moins de sucres rapides et de graisses cuites, repos musculaire avant le contrôle, ne pas multiplier compléments et plantes.",o:"Contrôle et avis médical."}},
+"ALAT / ALT":{
+ hi:{c:"Foie sollicité : fatigue, digestion lourde, parfois aucun symptôme.",k:"Foie gras, alcool, médicaments, hépatite virale, plantes ou compléments en excès, surpoids.",n:"Arrêt de l’alcool, alimentation méditerranéenne, moins de sucres rapides, activité régulière ; pas de cure « détox » ; plantes du foie seulement après avoir écarté un obstacle biliaire, avec avis.",o:"Contrôle et avis médical."}},
+"GGT":{
+ hi:{c:"Foie ou voies biliaires sollicités : alcool, médicaments, foie gras, bile épaisse.",k:"Alcool, stéatose, médicaments, obstacle biliaire, surpoids.",n:"Arrêt de l’alcool, alimentation allégée en graisses cuites et en sucres rapides ; plantes du foie et cholagogues (artichaut, boldo) contre-indiquées en cas d’obstruction des voies biliaires, prudence en cas de calculs biliaires.",o:"Avis médical, surtout si douleur du côté droit, jaunisse ou démangeaisons."}},
+"Créatinine":{
+ hi:{c:"Filtration rénale possiblement ralentie : fatigue, œdèmes, hypertension.",k:"Déshydratation, forte masse musculaire, créatine ou protéines en poudre, anti-inflammatoires, maladie rénale, hypertension, diabète.",n:"Hydratation adaptée, éviter les anti-inflammatoires sans avis, pas de créatine ni de protéines en poudre, pas de cure « détox rénale » ni de plantes diurétiques.",o:"Avis médical."},
+ lo:{c:"Souvent une faible masse musculaire ou une dénutrition ; aussi la grossesse.",k:"Masse musculaire faible, dénutrition, grossesse.",n:"Apports protéiques suffisants et activité de renforcement.",o:"À relier au contexte."}},
+"DFG estimé":{
+ lo:{c:"Filtration rénale réduite : fatigue, œdèmes, tension, besoin d’adapter médicaments et compléments.",k:"Déshydratation, diabète, hypertension, médicaments, âge, maladie rénale.",n:"Hydratation, tension, sel modéré, éviter l’automédication et les anti-inflammatoires ; potassium, magnésium, citrates et protéines en poudre à valider avec le médecin.",o:"Avis médical."},
+ hi:{c:"Rarement un problème.",k:"Hyperfiltration (diabète débutant), grossesse.",n:"Aucune.",o:"À relier à la glycémie."}},
+"Acide urique":{
+ hi:{c:"Risque de goutte et de calculs ; marqueur du syndrome métabolique.",k:"Alimentation riche en purines (abats, charcuteries, bière) et en fructose, alcool, surpoids, diurétiques, insuffisance rénale, génétique.",n:"Boire abondamment, réduire bière, alcool, sodas, abats et charcuteries ; légumes, produits laitiers, cerises ; perte de poids progressive ; pas de jeûne strict.",o:"Avis médical si douleur articulaire."},
+ lo:{c:"Rarement un souci.",k:"Régime pauvre en purines, certains médicaments, maladie rénale ou hépatique.",n:"Aucune.",o:"À relier au contexte."}},
+"TSH":{
+ hi:{c:"Thyroïde possiblement ralentie : fatigue, frilosité, prise de poids, constipation, peau sèche, chute de cheveux, humeur basse.",k:"Hashimoto (auto-immun), excès ou manque d’iode, carence en sélénium, zinc ou fer, thyroïdite, médicaments, après une grossesse.",n:"Protéines suffisantes, sélénium alimentaire (poissons, œufs), gestion du stress ; ne pas ajouter d’iode ni d’algues sans avis.",o:"Avis médical : T4 libre et anticorps."},
+ lo:{c:"Thyroïde possiblement accélérée : palpitations, nervosité, amaigrissement, chaleur, insomnie.",k:"Basedow, nodule, thyroïdite, excès d’iode ou de traitement thyroïdien, grossesse.",n:"Éviter algues, iode et excitants (café) ; cohérence cardiaque ; sommeil ; aucune plante ou complément « antithyroïdien » sans le médecin.",o:"Avis médical rapide."}},
+"T4 libre":{
+ lo:{c:"Hormone thyroïdienne basse : même tableau que le ralentissement (fatigue, frilosité).",k:"Hypothyroïdie, thyroïdite, manque d’iode, traitement.",n:"Voir la TSH.",o:"Avis médical."},
+ hi:{c:"Hormone thyroïdienne haute : même tableau que l’accélération (palpitations, nervosité).",k:"Hyperthyroïdie, thyroïdite, excès de traitement ou d’iode.",n:"Voir la TSH.",o:"Avis médical rapide."}},
+"Vitamine D 25-OH":{
+ lo:{c:"Fatigue, douleurs musculaires ou osseuses, moral bas, défenses moindres, fragilité osseuse à long terme.",k:"Peu de soleil (hiver, peau couverte, peau foncée), surpoids, malabsorption (Crohn, cœliaque), âge, peu de poissons gras ou d’œufs.",n:"Soleil raisonnable aux beaux jours, poissons gras, œufs ; vitamine D avec un repas contenant des graisses, selon la prescription ; calcium alimentaire, légumes verts ; nouveau dosage après quelques mois.",o:"Forme et dose à valider par le médecin."},
+ hi:{c:"Risque de calcium trop élevé : nausées, soif, calculs.",k:"Compléments à doses trop fortes.",n:"Faire une pause des compléments avec le médecin.",o:"Avis médical."}},
+"Vitamine B12":{
+ lo:{c:"Fatigue, fourmillements, troubles de la mémoire, humeur basse, langue lisse, anémie.",k:"Alimentation végétale, faible acidité gastrique ou gastrite, médicaments (anti-acides, metformine), Crohn, cœliaque, Biermer, âge.",n:"Œufs, poissons, viandes, laitages ; soutien de la digestion ; supplémentation sous contrôle médical (forme et voie adaptées).",o:"Avis médical : cause et voie de correction."},
+ hi:{c:"Souvent liée à des compléments ou une injection récente ; parfois maladie du foie ou du sang.",k:"Compléments, maladie hépatique, trouble sanguin.",n:"Vérifier les compléments en cours.",o:"Avis médical si sans complément."}},
+"Folates / B9":{
+ lo:{c:"Fatigue, irritabilité, anémie ; important en projet de grossesse.",k:"Peu de légumes verts, alcool, malabsorption, certains médicaments.",n:"Légumes verts, légumineuses, agrumes, foie ; réduire l’alcool ; complément seulement avec avis.",o:"Avis médical, surtout en projet de grossesse."},
+ hi:{c:"Rarement un souci.",k:"Compléments.",n:"Vérifier les compléments.",o:"À lire avec la B12."}},
+"Zinc":{
+ lo:{c:"Défenses moindres, cicatrisation lente, peau et acné, ongles, perte de goût, cheveux fragiles.",k:"Alimentation végétale, malabsorption, alcool, stress, diarrhées.",n:"Huîtres, viandes, œufs, graines de courge, légumineuses trempées ; cure courte seulement avec avis, espacée du fer.",o:"Avis médical si marqué."},
+ hi:{c:"Peut gêner l’absorption du cuivre.",k:"Compléments en excès.",n:"Pause des compléments avec le médecin.",o:"Avis médical."}},
+"Homocystéine":{
+ hi:{c:"Marqueur vasculaire lié aux vitamines B : risque cardiovasculaire, fatigue.",k:"Manque de B6, B9 ou B12, tabac, café excessif, insuffisance rénale, hypothyroïdie.",n:"Légumes verts, légumineuses, œufs, poissons ; arrêt du tabac ; vitamines B selon le bilan.",o:"Avis médical."},
+ lo:{c:"Rarement un souci.",k:"Apport élevé en B, grossesse.",n:"Aucune.",o:"À relier au contexte."}}
+};
+var BIOP=[
+{t:"Profil évocateur d’une carence en fer",f:function(s){return s("Hémoglobine")==="lo"&&(s("Ferritine")==="lo"||s("VGM / MCV")==="lo")||(s("Ferritine")==="lo"&&s("Bêta-1 globulines")==="hi")},c:"Hémoglobine basse avec réserves en fer basses ou globules petits : tableau classique de manque de fer.",k:"Règles abondantes, apports faibles, mauvaise absorption, saignement discret, maladie digestive.",n:"Fer alimentaire avec vitamine C, café et thé loin des repas, soutien de la digestion ; complément seulement après avis médical.",o:"Chercher la cause avec le médecin."},
+{t:"Réserves en fer basses sans anémie",f:function(s){return s("Ferritine")==="lo"&&s("Hémoglobine")!=="lo"},c:"Fatigue, cheveux, ongles et jambes sans repos peuvent apparaître avant l’anémie.",k:"Apports insuffisants, règles abondantes, absorption réduite.",n:"Alimentation riche en fer, repas calmes, vitamine C ; compléter avec avis médical.",o:"Parler de la ferritine avec le médecin."},
+{t:"Profil évocateur d’un manque de B12 ou de B9",f:function(s){return s("VGM / MCV")==="hi"&&(s("Vitamine B12")==="lo"||s("Folates / B9")==="lo"||s("Homocystéine")==="hi")||(s("Vitamine B12")==="lo"&&s("Homocystéine")==="hi")},c:"Globules rouges gros, B12 ou B9 basses ou homocystéine haute : fatigue, fourmillements, mémoire.",k:"Alimentation végétale, faible acidité gastrique, malabsorption, alcool.",n:"Aliments riches en B12 et B9, soutien digestif, alcool réduit ; supplémentation selon le médecin.",o:"Chercher la cause avec le médecin."},
+{t:"Profil inflammatoire",f:function(s){var n=0;if(s("CRP")==="hi")n++;if(s("Alpha-1 globulines")==="hi")n++;if(s("Alpha-2 globulines")==="hi")n++;if(s("Albumine (g/L)")==="lo")n++;if(s("Ferritine")==="hi")n++;if(s("Leucocytes")==="hi")n++;return n>=2},c:"Plusieurs marqueurs vont dans le sens d’une inflammation. La ferritine peut monter et masquer un manque de fer ; l’albumine baisse quand l’inflammation dure.",k:"Infection, maladie inflammatoire ou auto-immune, surpoids abdominal, tabac, sommeil court, stress chronique, foyer dentaire.",n:"Alimentation méditerranéenne, petits poissons gras, légumes colorés, moins de sucres rapides, d’alcool et d’ultra-transformés ; sommeil, activité douce, gestion du stress.",o:"Avis médical pour trouver la cause et suivre l’évolution."},
+{t:"Excès de gammaglobulines",f:function(s){return s("Gamma globulines")==="hi"},c:"Les défenses sont activées de façon prolongée. Seul le médecin peut dire si le tracé est « en cloche » (réaction) ou s’il y a un pic isolé à explorer.",k:"Infection chronique, hépatite, maladie auto-immune, gammapathie.",n:"Mode de vie anti-inflammatoire ; aucune stimulation immunitaire (échinacée, champignons) avant l’avis.",o:"Avis médical."},
+{t:"Baisse des gammaglobulines",f:function(s){return s("Gamma globulines")==="lo"},c:"Défenses moindres, infections répétées possibles.",k:"Déficit immunitaire, médicaments, pertes de protéines.",n:"Sommeil, protéines, prévention des infections, gestion du stress.",o:"Avis médical."},
+{t:"Protéines basses : nutrition, foie ou reins à explorer",f:function(s){return s("Albumine (g/L)")==="lo"&&s("Protéines totales")==="lo"},c:"Réserves protéiques faibles, œdèmes possibles, récupération lente.",k:"Apports insuffisants, malabsorption, maladie du foie ou des reins, inflammation.",n:"Protéines digestes à chaque repas, repas fractionnés, soutien de la digestion.",o:"Avis médical rapide : urines, foie, inflammation."},
+{t:"Hydratation à vérifier",f:function(s){var n=0;if(s("Sodium sérique")==="hi")n++;if(s("Protéines totales")==="hi")n++;if(s("Albumine (g/L)")==="hi")n++;if(s("Créatinine")==="hi")n++;if(s("Hémoglobine")==="hi")n++;return n>=2},c:"Sang concentré : soif, urines foncées, maux de tête, fatigue.",k:"Boissons insuffisantes, chaleur, effort, diarrhée.",n:"Boire régulièrement tout au long de la journée, eau peu minéralisée, tisanes, soupes ; adapter à l’effort et à la chaleur.",o:"Contrôle si les valeurs persistent."},
+{t:"Ionogramme à surveiller",f:function(s){return s("Sodium sérique")!=null||s("Potassium sérique")!=null},c:"Sodium et potassium commandent les muscles, le cœur et l’équilibre en eau : un écart marqué peut donner crampes, faiblesse, palpitations ou confusion.",k:"Diurétiques, vomissements, diarrhées, apports en eau, reins, médicaments.",n:"Ni sel ni potassium ajoutés sans avis ; hydratation adaptée ; fruits et légumes variés.",o:"Avis médical rapide en cas de palpitations ou de confusion."},
+{t:"Profil métabolique",f:function(s){var g=(s("Glycémie à jeun")==="hi"||s("HbA1c")==="hi"||s("Insuline à jeun")==="hi");var l=(s("Triglycérides")==="hi"||s("HDL-cholestérol")==="lo");return g&&l},c:"Sucre élevé associé à des triglycérides hauts ou à un HDL bas : profil de résistance à l’insuline, souvent lié à une graisse abdominale et à un foie gras.",k:"Sucres rapides, sédentarité, surpoids abdominal, sommeil court, stress.",n:"Assiette protéines-fibres-bonnes graisses, marche après les repas, musculation, sommeil, alcool réduit.",o:"Avis médical : bilan métabolique complet."},
+{t:"Foie sollicité",f:function(s){return (s("ASAT / AST")==="hi"?1:0)+(s("ALAT / ALT")==="hi"?1:0)+(s("GGT")==="hi"?1:0)>=1},c:"Fatigue, digestion lourde, intolérance à l’alcool ou aux repas gras ; souvent aucun signe.",k:"Foie gras, alcool, médicaments, hépatite, calculs biliaires, surpoids.",n:"Alcool stoppé, alimentation allégée en graisses cuites et en sucres, activité ; pas de cure « détox » ni de plantes du foie sans écarter les calculs biliaires.",o:"Avis médical."},
+{t:"Reins à surveiller",f:function(s){return s("Créatinine")==="hi"||s("DFG estimé")==="lo"},c:"Une filtration réduite change l’usage des médicaments, des compléments et des plantes.",k:"Déshydratation, hypertension, diabète, anti-inflammatoires, maladie rénale.",n:"Hydratation, sel modéré ; ni créatine, ni protéines en poudre, ni plantes diurétiques sans avis.",o:"Avis médical avant tout complément."},
+{t:"Thyroïde à explorer",f:function(s){return s("TSH")!=null||s("T4 libre")!=null},c:"La thyroïde règle l’énergie, la température, le transit et l’humeur.",k:"Auto-immunité, iode, carences (sélénium, zinc, fer), grossesse, médicaments.",n:"Protéines suffisantes, stress apaisé ; pas d’iode ni d’algues sans avis.",o:"Avis médical : TSH, T4 libre, anticorps."},
+{t:"Terrain carencé en micronutriments",f:function(s){return ["Vitamine D 25-OH","Magnésium sérique","Zinc","Vitamine B12","Folates / B9","Ferritine"].filter(function(n){return s(n)==="lo"}).length>=2},c:"Plusieurs micronutriments sont bas : fatigue, défenses moindres, nervosité, peau et cheveux fragiles.",k:"Alimentation pauvre en légumes, poissons et œufs, absorption réduite, stress, alcool.",n:"Alimentation riche et variée, soutien de la digestion (mastication, repas calmes, acidité gastrique), puis compléments ciblés avec le médecin.",o:"Rechercher une cause de malabsorption avec le médecin."}
+];
+
+function dxCrc(b){var t=dxCrc.t;if(!t){t=dxCrc.t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0}}
+  var c2=0xFFFFFFFF;for(var i=0;i<b.length;i++)c2=t[(c2^b[i])&255]^(c2>>>8);return (c2^0xFFFFFFFF)>>>0}
+function dxZip(files){
+  var enc=new TextEncoder(),parts=[],cd=[],off=0;
+  function u16(v){return [v&255,(v>>8)&255]}function u32(v){return [v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255]}
+  files.forEach(function(f){var nm=enc.encode(f.n),d=enc.encode(f.d),crc=dxCrc(d);
+    var lh=[].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(crc),u32(d.length),u32(d.length),u16(nm.length),u16(0));
+    parts.push(new Uint8Array(lh),nm,d);
+    cd.push({nm:nm,crc:crc,len:d.length,off:off});off+=lh.length+nm.length+d.length});
+  var cs=off;cd.forEach(function(c){var h=[].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(c.crc),u32(c.len),u32(c.len),u16(c.nm.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(c.off));parts.push(new Uint8Array(h),c.nm);off+=h.length+c.nm.length});
+  var end=[].concat(u32(0x06054b50),u16(0),u16(0),u16(cd.length),u16(cd.length),u32(off-cs),u32(cs),u16(0));parts.push(new Uint8Array(end));
+  return new Blob(parts,{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+}
+function dxEsc(s){return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]}).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"")}
+var DXC={blue:"2B3DFF",navy:"16204A",teal:"15888F",cream:"FFF6EE",soft:"E6E9FF",line:"EBD9C8",muted:"566079",coral:"D9566F"};
+function dxRun(t,o){o=o||{};var rp=(o.b?'<w:b/>':'')+(o.i?'<w:i/>':'')+(o.c?'<w:color w:val="'+o.c+'"/>':'')+(o.sz?'<w:sz w:val="'+o.sz+'"/>':'');
+  return '<w:r>'+(rp?'<w:rPr>'+rp+'</w:rPr>':'')+'<w:t xml:space="preserve">'+dxEsc(t)+'</w:t></w:r>'}
+function dxRuns(t,o){o=o||{};var m=!o.nob&&/^([^:]{2,45}) : (.*)$/.exec(t);
+  if(m)return dxRun(m[1]+" : ",{b:1,c:o.lc||DXC.navy,sz:o.sz})+dxRun(m[2],{c:o.c,i:o.i,sz:o.sz});
+  return dxRun(t,{b:o.b,c:o.c,i:o.i,sz:o.sz})}
+function dxP(inner,o){o=o||{};
+  var pp=(o.st?'<w:pStyle w:val="'+o.st+'"/>':'')+(o.keep?'<w:keepNext/>':'')+(o.num?'<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>':'')+(o.bdr||'')+(o.shd?'<w:shd w:val="clear" w:color="auto" w:fill="'+o.shd+'"/>':'')+(o.sp!=null?'<w:spacing w:before="'+(o.bf||0)+'" w:after="'+o.sp+'"/>':'')+(o.ind?'<w:ind w:left="'+o.ind+'"'+(o.right?' w:right="'+o.right+'"':'')+(o.hang?' w:hanging="'+o.hang+'"':'')+'/>':'')+(o.jc?'<w:jc w:val="'+o.jc+'"/>':'');
+  return '<w:p><w:pPr>'+pp+'</w:pPr>'+inner+'</w:p>'}
+function dxTbl(rows,w,head,kv){
+  var tw=w.reduce(function(a,b){return a+b},0);
+  var bd='<w:tblBorders>'+["top","left","bottom","right","insideH","insideV"].map(function(k){return '<w:'+k+' w:val="single" w:sz="4" w:space="0" w:color="'+DXC.line+'"/>'}).join('')+'</w:tblBorders>';
+  var x='<w:tbl><w:tblPr><w:tblW w:w="'+tw+'" w:type="dxa"/>'+bd+'<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="110" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="110" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>'+w.map(function(n){return '<w:gridCol w:w="'+n+'"/>'}).join('')+'</w:tblGrid>';
+  rows.forEach(function(r,ri){var h=head&&ri===0;
+    x+='<w:tr><w:trPr><w:cantSplit/>'+(h?'<w:tblHeader/>':'')+'</w:trPr>';
+    r.forEach(function(c,ci){var fill=h?DXC.soft:((kv&&ci===0)?DXC.soft:null);
+      x+='<w:tc><w:tcPr><w:tcW w:w="'+w[ci]+'" w:type="dxa"/>'+(fill?'<w:shd w:val="clear" w:color="auto" w:fill="'+fill+'"/>':'')+'</w:tcPr>'+
+        '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr>'+(c===""?"":dxRun(c,{b:(h||(kv&&ci===0))?1:0,c:DXC.navy,sz:h?19:21}))+'</w:p></w:tc>'});
+    x+='</w:tr>'});
+  return x+'</w:tbl>'}
+function dxDoc(text){
+  var L=String(text).split("\n"),b=[],first=true,sec="",kv=[],tb=[],i;
+  var inR=function(){return /^RÉSUMÉ/.test(sec)};
+  var shade=function(o){if(inR()){o=o||{};o.shd=DXC.cream;o.bdr='<w:pBdr><w:left w:val="single" w:sz="18" w:space="6" w:color="'+DXC.coral+'"/></w:pBdr>'}return o};
+  function flushKv(){if(kv.length){b.push(dxTbl(kv,[2100,7538],0,1));b.push(dxP("",{sp:60}));kv=[]}}
+  function flushTb(){if(!tb.length)return;var rows;
+    if(/^ANALYSE DE TERRAIN/.test(sec)){rows=[["Terrain","Signes et facteurs","Part","Priorité"]];
+      tb.forEach(function(t){var m=/^(.*?) : (\d+) \((.*?)\) · (\d+ ?%)(?: · (PRIORITÉ \d))?$/.exec(t);rows.push(m?[m[1],m[2]+" ("+m[3]+")",m[4],m[5]||""]:[t,"","",""])});
+      b.push(dxTbl(rows,[3700,2900,1100,1938],1))}
+    else{rows=[["Analyse","Résultat","Lecture"]];
+      tb.forEach(function(t){var m=/^(.*?) : (.*?) · (.*)$/.exec(t);rows.push(m?[m[1],m[2],m[3]]:[t,"","" ])});
+      b.push(dxTbl(rows,[2500,1900,5238],1))}
+    b.push(dxP("",{sp:60}));tb=[]}
+  for(i=0;i<L.length;i++){
+    var raw=L[i].replace(/\s+$/,""),tt=raw.trim();
+    if(!tt)continue;
+    if(first){first=false;b.push(dxP(dxRun(tt,{b:1,c:"FFFFFF",sz:34}),{st:"Title",shd:DXC.blue,ind:160,right:160,sp:80,bdr:'<w:pBdr><w:top w:val="single" w:sz="4" w:space="8" w:color="'+DXC.blue+'"/><w:left w:val="single" w:sz="4" w:space="8" w:color="'+DXC.blue+'"/><w:bottom w:val="single" w:sz="4" w:space="8" w:color="'+DXC.blue+'"/><w:right w:val="single" w:sz="4" w:space="8" w:color="'+DXC.blue+'"/></w:pBdr>'}));continue}
+    var indent=/^\s{2,}/.test(raw);
+    var isH=!indent&&/^[A-ZÉÈÀÂÊÎÔÛÇ0-9’' ,·\/\-()«»:]{6,}( \([^)]*\))?$/.test(tt)&&!/^\d+\.\s/.test(tt);
+    if(isH){flushKv();flushTb();sec=tt;b.push(dxP(dxRun(tt,{b:1,c:DXC.blue,sz:26}),{st:"Heading1",keep:1}));continue}
+    var kvm=!indent&&/^([A-ZÉÈÀÂÊÎÔÛÇ’' ]{3,24}) : (.+)$/.exec(tt);
+    if(kvm&&!/^IMC\b/.test(tt)&&sec===""){kv.push([kvm[1].charAt(0)+kvm[1].slice(1).toLowerCase(),kvm[2]]);continue}
+    if(kvm&&sec!==""&&!/^- /.test(tt)){flushTb();kv.push([kvm[1].charAt(0)+kvm[1].slice(1).toLowerCase(),kvm[2]]);
+      var nx=(L[i+1]||"").trim();if(!/^([A-ZÉÈÀÂÊÎÔÛÇ’' ]{3,24}) : /.test(nx))flushKv();continue}
+    flushKv();
+    if(sec===""){b.push(dxP(dxRun(tt,{c:DXC.muted,sz:20}),{st:"Subtitle",sp:40}));continue}
+    if(/^(Ne pas diagnostiquer|Document d’aide|Description possible)/.test(tt)){flushTb();b.push(dxP(dxRun(tt,{i:1,c:DXC.muted,sz:19}),{bf:200,sp:60,bdr:'<w:pBdr><w:top w:val="single" w:sz="4" w:space="6" w:color="'+DXC.line+'"/></w:pBdr>'}));continue}
+    var sub=/^(À limiter|À modifier dans le quotidien|À intégrer|Outils pour vous aider|Vigilance et orientation)$/.test(tt)||/^Semaines? \d/.test(tt);
+    if(sub){flushTb();b.push(dxP(dxRun(tt,{b:1,c:DXC.teal,sz:24}),shade({st:"Heading2",keep:1})));continue}
+    var nm=/^(\d+)\. (.*)$/.exec(tt);
+    if(nm&&!indent){flushTb();b.push(dxP(dxRun(nm[1]+". ",{b:1,c:DXC.blue,sz:23})+dxRun(nm[2],{b:1,c:DXC.navy,sz:23}),{st:"Heading3",keep:1}));continue}
+    var bl=/^- (.*)$/.exec(tt);
+    if(bl&&!indent){
+      if(/^(ANALYSE DE TERRAIN|BIOLOGIE)/.test(sec)){tb.push(bl[1]);continue}
+      flushTb();b.push(dxP(dxRuns(bl[1]),shade({num:1,sp:50})));continue}
+    flushTb();
+    if(indent){
+      if(/^S\d : /.test(tt)){b.push(dxP(dxRuns(tt),{num:1,sp:50}));continue}
+      b.push(dxP(dxRuns(tt,{lc:DXC.teal}),{ind:560,sp:50}));continue}
+    var lm=/^([^:]{3,45}) : (.+)$/.exec(tt);
+    if(lm&&/^PLAN/.test(sec)&&(lm[2].match(/ ; /g)||[]).length>=1){
+      b.push(dxP(dxRun(lm[1],{b:1,c:DXC.navy,sz:22}),{keep:1,bf:100,sp:30}));
+      lm[2].split(/ ; /).forEach(function(it){b.push(dxP(dxRun(it.replace(/\.$/,"")),{num:1,sp:40}))});continue}
+    b.push(dxP(dxRuns(tt),shade({sp:80})));
+  }
+  flushKv();flushTb();
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>'+b.join("")+'<w:p/><w:sectPr><w:footerReference w:type="default" r:id="rId3"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>';
+}
+function dxBuild(text){
+  var ns='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  var X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  var styles=X+'<w:styles '+ns+'><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:color w:val="'+DXC.navy+'"/><w:sz w:val="22"/><w:lang w:val="fr-FR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'+
+   '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>'+
+   '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:spacing w:before="0" w:after="80"/></w:pPr><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="34"/></w:rPr></w:style>'+
+   '<w:style w:type="paragraph" w:styleId="Subtitle"><w:name w:val="Subtitle"/><w:basedOn w:val="Normal"/><w:rPr><w:color w:val="'+DXC.muted+'"/><w:sz w:val="20"/></w:rPr></w:style>'+
+   '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="8" w:space="3" w:color="'+DXC.teal+'"/></w:pBdr><w:spacing w:before="320" w:after="120"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:color w:val="'+DXC.blue+'"/><w:sz w:val="26"/></w:rPr></w:style>'+
+   '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="180" w:after="60"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:color w:val="'+DXC.teal+'"/><w:sz w:val="24"/></w:rPr></w:style>'+
+   '<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:pBdr><w:left w:val="single" w:sz="24" w:space="6" w:color="'+DXC.teal+'"/></w:pBdr><w:spacing w:before="200" w:after="60"/><w:ind w:left="160"/><w:outlineLvl w:val="2"/></w:pPr><w:rPr><w:b/><w:sz w:val="23"/></w:rPr></w:style></w:styles>';
+  var numbering=X+'<w:numbering '+ns+'><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="hybridMultilevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="420" w:hanging="260"/></w:pPr><w:rPr><w:color w:val="'+DXC.blue+'"/></w:rPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>';
+  var footer=X+'<w:ftr '+ns+'><w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="4" w:space="6" w:color="'+DXC.line+'"/></w:pBdr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:color w:val="'+DXC.muted+'"/><w:sz w:val="17"/></w:rPr><w:t xml:space="preserve">Compte rendu de séance · Naturopathie · Confidentiel · Description possible, non diagnostique · Page </w:t></w:r><w:fldSimple w:instr=" PAGE "><w:r><w:rPr><w:color w:val="'+DXC.muted+'"/><w:sz w:val="17"/></w:rPr><w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>';
+  var R='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  return dxZip([
+   {n:"[Content_Types].xml",d:X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>'},
+   {n:"_rels/.rels",d:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/officeDocument" Target="word/document.xml"/></Relationships>'},
+   {n:"word/_rels/document.xml.rels",d:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/styles" Target="styles.xml"/><Relationship Id="rId2" Type="'+R+'/numbering" Target="numbering.xml"/><Relationship Id="rId3" Type="'+R+'/footer" Target="footer1.xml"/></Relationships>'},
+   {n:"word/styles.xml",d:styles},{n:"word/numbering.xml",d:numbering},{n:"word/footer1.xml",d:footer},{n:"word/document.xml",d:dxDoc(text)}]);
+}
+function dxDownload(text,name){
+  try{var blob=dxBuild(text),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);return true}catch(e){return false}
+}
+
+
+(function(){"use strict";
+var KEY="naturo-bio-v1";
+function $(i){return document.getElementById(i)}
+var S={nom:"",date:new Date().toISOString().slice(0,10),sexe:"",notes:"",vals:{}};
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.vals)S=o}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on")},1900)}
+function num(v){if(v===""||v==null)return null;var x=parseFloat(String(v).replace(",","."));return isNaN(x)?null:x}
+function fdate(d){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||"");return m?m[3]+"/"+m[2]+"/"+m[1]:(d||"")}
+function copyText(t,ta){
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast("Copié")},function(){fb()});return}}catch(e){}
+  fb();function fb(){try{if(ta){ta.focus();ta.select();if(document.execCommand("copy")){toast("Copié");return}}}catch(_){}toast("Texte sélectionné : copiez-le avec Ctrl+C")}}
+/* ---- analyse ---- */
+function norms(b){var r=S.vals[b.n]||{};
+  var lo=r.lo!=null&&r.lo!==""?num(r.lo):b.lo,hi=r.hi!=null&&r.hi!==""?num(r.hi):b.hi;return {lo:lo,hi:hi}}
+function dirOf(b){var r=S.vals[b.n]||{},v=num(r.v);if(v==null)return null;var n=norms(b);
+  if(n.lo!=null&&v<n.lo)return {d:"lo",lvl:"out"};
+  if(n.hi!=null&&v>n.hi)return {d:"hi",lvl:"out"};
+  if(n.lo==null&&n.hi==null)return {d:null,lvl:"nonorm"};
+  if(b.hl!=null&&v<b.hl)return {d:"lo",lvl:"soft"};
+  if(b.hh!=null&&v>b.hh)return {d:"hi",lvl:"soft"};
+  return {d:null,lvl:"ok"}}
+function stateMap(){var m={};BIO.forEach(function(b){var x=dirOf(b);m[b.n]=x&&x.d&&x.lvl==="out"?x.d:(x&&x.d?x.d+"~":null);var v=num((S.vals[b.n]||{}).v);if(v==null)m[b.n]=null});return m}
+function analysis(){
+  var out=[],soft=[],ok=[],miss=[],nonorm=[],ent=0;
+  BIO.forEach(function(b){var r=S.vals[b.n]||{},v=num(r.v);if(v==null){miss.push(b);return}ent++;var x=dirOf(b);
+    if(x.lvl==="nonorm"){nonorm.push(b);return}
+    if(x.lvl==="ok"){ok.push(b);return}
+    var t=BIOX[b.n]&&BIOX[b.n][x.d];var it={b:b,v:v,d:x.d,t:t};
+    if(x.lvl==="out")out.push(it);else soft.push(it)});
+  var m=stateMap(),sf=function(n){var s=m[n];return s?s.replace("~",""):null};
+  var pat=BIOP.filter(function(p){try{return p.f(sf)}catch(e){return false}});
+  return {out:out,soft:soft,ok:ok,miss:miss,nonorm:nonorm,pat:pat,ent:ent}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fv(x){return String(x).replace(".",",")}
+/* ---- rendu ---- */
+function render(){
+  var h='<div class="card"><h2>Dossier</h2><div class="grid2"><label class="fl">Nom ou initiales<input id="fNom" value="'+esc(S.nom)+'" autocomplete="off"></label><label class="fl">Date du bilan<input id="fDate" type="date" value="'+esc(S.date)+'"></label><label class="fl">Sexe<select id="fSexe"><option value="">Non précisé</option><option value="F"'+(S.sexe==="F"?" selected":"")+'>Femme</option><option value="H"'+(S.sexe==="H"?" selected":"")+'>Homme</option></select></label></div><label class="fl" style="margin-top:10px">Notes (traitements, grossesse, contexte)<textarea id="fNotes" rows="2">'+esc(S.notes)+'</textarea></label></div>';
+  h+='<div class="card"><h2>Résultats de la prise de sang</h2><p class="muted">Saisissez la valeur et, si besoin, les normes de votre laboratoire (modifiables). Les cases vides sont ignorées. Les normes ne sont pas inventées : celles qui sont préremplies viennent du rapport fourni ou de repères usuels.</p>';
+  BIOG.forEach(function(g,gi){
+    var rows=BIO.filter(function(b){return BIOGRP[b.n]===gi});if(!rows.length)return;
+    h+='<h3 class="grp">'+esc(g)+'</h3><div class="tbl"><table class="suivi bio"><thead><tr><th>Analyse</th><th>Valeur</th><th>Norme labo</th><th>Statut</th></tr></thead><tbody>';
+    rows.forEach(function(b){var r=S.vals[b.n]||{},n=norms(b),x=dirOf(b),i=BIO.indexOf(b);
+      var pill="";if(x){if(x.lvl==="out")pill='<span class="pill alert">'+(x.d==="lo"?"Sous la norme":"Au-dessus de la norme")+'</span>';else if(x.lvl==="soft")pill='<span class="pill warn">'+(x.d==="lo"?"Dans la norme, sous le repère santé":"Dans la norme, au-dessus du repère santé")+'</span>';else if(x.lvl==="ok")pill='<span class="pill ok">Dans la norme</span>';else pill='<span class="pill warn">Norme à saisir</span>'}
+      h+='<tr><td><b>'+esc(b.n)+'</b><br><small>'+esc(b.w)+'</small></td><td class="nw"><input class="mini-in" data-i="'+i+'" data-k="v" inputmode="decimal" aria-label="Valeur '+esc(b.n)+'" value="'+esc(r.v==null?"":r.v)+'"> <small>'+esc(b.u)+'</small></td><td class="nw"><input class="mini-in" data-i="'+i+'" data-k="lo" inputmode="decimal" aria-label="Norme basse '+esc(b.n)+'" placeholder="min" value="'+esc(r.lo!=null&&r.lo!==""?r.lo:(b.lo==null?"":b.lo))+'"> à <input class="mini-in" data-i="'+i+'" data-k="hi" inputmode="decimal" aria-label="Norme haute '+esc(b.n)+'" placeholder="max" value="'+esc(r.hi!=null&&r.hi!==""?r.hi:(b.hi==null?"":b.hi))+'"></td><td class="bst">'+pill+'</td></tr>'});
+    h+='</tbody></table></div>'});
+  h+='</div><div id="ana"></div>';
+  $("view").innerHTML=h;renderAna()}
+function itemCard(it,soft){var b=it.b,dl=it.d==="lo"?"basse":"haute";
+  var h='<div class="bcard '+(soft?"soft":"out")+'"><div class="bhead"><b>'+esc(b.n)+'</b> <span class="pill '+(soft?"warn":"alert")+'">'+esc(fv(it.v))+' '+esc(b.u)+' · '+(soft?"tendance "+dl:dl)+'</span></div>';
+  if(!it.t){h+='<p class="muted">Pas d’interprétation propre à cette direction : voir la valeur avec l’ensemble du bilan.</p>'}
+  else{h+='<p><b>Ce que cela peut entraîner</b> : '+esc(it.t.c)+'</p><p><b>Causes possibles</b> : '+esc(it.t.k)+'</p><p><b>Pistes naturopathiques</b> : '+esc(it.t.n)+'</p><p><b>Orientation</b> : '+esc(it.t.o)+'</p>'}
+  return h+'</div>'}
+function renderAna(){var a=analysis(),h="";
+  if(!a.ent){$("ana").innerHTML='<div class="card"><h2>Analyse</h2><p class="muted">Saisissez au moins une valeur pour afficher l’analyse : conséquences possibles, causes possibles et pistes naturopathiques.</p></div>';return}
+  h+='<div class="card"><h2>Analyse</h2><p class="muted">'+a.ent+' analyse(s) saisie(s) : '+a.out.length+' hors norme du laboratoire, '+a.soft.length+' dans la norme mais hors repère santé, '+a.ok.length+' dans la norme.</p>';
+  h+='<div class="note warn" style="margin-top:10px"><b>À savoir :</b> description possible, jamais un diagnostic. Toute valeur hors norme du laboratoire est à voir avec le médecin. Aucune dose n’est indiquée : compléments et plantes se valident avec le médecin ou le pharmacien (traitements, grossesse, reins, foie).</div></div>';
+  if(a.pat.length){h+='<div class="card"><h2>Lecture d’ensemble</h2><p class="muted">Les valeurs ne se lisent pas isolément : voici les liens qui ressortent.</p>';
+    a.pat.forEach(function(p){h+='<div class="bcard pat"><div class="bhead"><b>'+esc(p.t)+'</b></div><p><b>Ce que cela peut entraîner</b> : '+esc(p.c)+'</p><p><b>Causes possibles</b> : '+esc(p.k)+'</p><p><b>Pistes naturopathiques</b> : '+esc(p.n)+'</p><p><b>Orientation</b> : '+esc(p.o)+'</p></div>'});h+='</div>'}
+  if(a.out.length){h+='<div class="card"><h2>Valeurs hors norme du laboratoire</h2>';a.out.forEach(function(it){h+=itemCard(it,false)});h+='</div>'}
+  if(a.soft.length){h+='<div class="card"><h2>À surveiller : dans la norme, hors repère santé</h2><p class="muted">Ces valeurs sont acceptées par le laboratoire mais s’éloignent du repère santé utilisé en naturopathie. Elles ne sont pas anormales : elles orientent l’hygiène de vie.</p>';a.soft.forEach(function(it){h+=itemCard(it,true)});h+='</div>'}
+  if(a.nonorm.length){h+='<div class="card"><h2>Norme à saisir</h2><p>'+a.nonorm.map(function(b){return esc(b.n)}).join(", ")+' : une valeur est saisie mais aucune norme du laboratoire. Renseignez-la pour obtenir l’analyse.</p></div>'}
+  if(a.ok.length){h+='<div class="card"><h2>Dans la norme</h2><p>'+a.ok.map(function(b){return esc(b.n)}).join(", ")+'.</p></div>'}
+  $("ana").innerHTML=h}
+function txt(){var a=analysis(),L=[];
+  L.push("ANALYSE DE BIOLOGIE"+(S.nom?" — "+S.nom:""));L.push("Date du bilan : "+fdate(S.date));if(S.notes)L.push("Contexte : "+S.notes);L.push("");
+  L.push("Document d’aide à la lecture, non diagnostique. Toute valeur hors norme est à voir avec le médecin. Aucune dose n’est indiquée.");L.push("");
+  if(a.pat.length){L.push("LECTURE D’ENSEMBLE");a.pat.forEach(function(p){L.push(p.t);L.push("Ce que cela peut entraîner : "+p.c);L.push("Causes possibles : "+p.k);L.push("Pistes naturopathiques : "+p.n);L.push("Orientation : "+p.o);L.push("")})}
+  function blk(t,arr,soft){if(!arr.length)return;L.push(t);arr.forEach(function(it){var dl=it.d==="lo"?"basse":"haute";L.push(it.b.n+" : "+fv(it.v)+" "+it.b.u+" ("+(soft?"tendance ":"")+dl+")");if(it.t){L.push("Ce que cela peut entraîner : "+it.t.c);L.push("Causes possibles : "+it.t.k);L.push("Pistes naturopathiques : "+it.t.n);L.push("Orientation : "+it.t.o)}L.push("")})}
+  blk("VALEURS HORS NORME DU LABORATOIRE",a.out,false);blk("À SURVEILLER : DANS LA NORME, HORS REPÈRE SANTÉ",a.soft,true);
+  if(a.ok.length){L.push("DANS LA NORME");L.push(a.ok.map(function(b){return b.n}).join(", ")+".");L.push("")}
+  L.push("VALEURS SAISIES");BIO.forEach(function(b){var r=S.vals[b.n]||{};if(num(r.v)!=null){var n=norms(b);L.push("- "+b.n+" : "+r.v+" "+b.u+(n.lo!=null||n.hi!=null?" (norme "+(n.lo==null?"?":n.lo)+" à "+(n.hi==null?"?":n.hi)+")":""))}});
+  return L.join("\n")}
+/* ---- exemple fictif ---- */
+var EX={"Hémoglobine":11.8,"Ferritine":14,"VGM / MCV":84,"CRP":6,"Vitamine D 25-OH":21,"Albumine (g/L)":38,"Alpha-2 globulines":9.1,"Gamma globulines":14,"Protéines totales":74,"Sodium sérique":139,"Potassium sérique":4.2,"Glycémie à jeun":0.95,"Triglycérides":1.6,"HDL-cholestérol":0.48};
+/* ---- évènements ---- */
+document.addEventListener("input",function(e){var t=e.target;
+  if(t.id==="fNom"){S.nom=t.value;save();return}if(t.id==="fDate"){S.date=t.value;save();return}if(t.id==="fNotes"){S.notes=t.value;save();return}
+  if(t.dataset&&t.dataset.i!=null){var b=BIO[+t.dataset.i],r=S.vals[b.n]||(S.vals[b.n]={});r[t.dataset.k]=t.value;save();
+    var tr=t.closest("tr");var x=dirOf(b),pill="";if(x){if(x.lvl==="out")pill='<span class="pill alert">'+(x.d==="lo"?"Sous la norme":"Au-dessus de la norme")+'</span>';else if(x.lvl==="soft")pill='<span class="pill warn">'+(x.d==="lo"?"Dans la norme, sous le repère santé":"Dans la norme, au-dessus du repère santé")+'</span>';else if(x.lvl==="ok")pill='<span class="pill ok">Dans la norme</span>';else pill='<span class="pill warn">Norme à saisir</span>'}
+    tr.querySelector(".bst").innerHTML=pill;renderAna()}});
+document.addEventListener("change",function(e){if(e.target.id==="fSexe"){S.sexe=e.target.value;save()}});
+$("bCopy").onclick=function(){var t=txt();$("out").value=t;copyText(t,$("out"))};
+$("bDocx").onclick=function(){var ok=false;try{ok=dxDownload(txt(),"analyse-biologie"+(S.nom?"-"+S.nom.replace(/[^\w\-]+/g,"_"):"")+".docx")}catch(e){}toast(ok?"Document Word enregistré":"Téléchargement indisponible ici : utilisez « Copier »")};
+$("bEx").onclick=function(){S={nom:"Exemple fictif",date:new Date().toISOString().slice(0,10),sexe:"F",notes:"Données inventées pour essayer l’outil.",vals:{}};for(var k in EX)S.vals[k]={v:String(EX[k])};save();render();toast("Exemple fictif chargé")};
+$("bNew").onclick=function(){if(!$("bNew").dataset.c){$("bNew").dataset.c="1";$("bNew").textContent="Confirmer : effacer ces saisies";setTimeout(function(){$("bNew").dataset.c="";$("bNew").textContent="Nouvelle analyse"},3000);return}
+  $("bNew").dataset.c="";$("bNew").textContent="Nouvelle analyse";S={nom:"",date:new Date().toISOString().slice(0,10),sexe:"",notes:"",vals:{}};save();$("out").value="";render()};
+render();
+})();
+
+</script></body></html>
