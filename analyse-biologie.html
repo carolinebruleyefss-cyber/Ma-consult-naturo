@@ -232,6 +232,7 @@ textarea#out{width:100%;min-height:90px;background:var(--bg);border:1px solid va
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
 .toast.on{opacity:1}
 @media print{.top,.actions,#out,.toast{display:none}}
+.cstep{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:14.5px}.cstep li::marker{color:var(--teal);font-weight:700}
 </style></head><body>
 <header class="top"><div class="wrap"><div class="brand"><h1>Analyse de biologie</h1><span class="sub">Conséquences, causes possibles et pistes naturopathiques</span></div>
 <div class="actions" style="padding-block:10px"><button class="btn sm" id="bCopy">Copier l’analyse</button><button class="btn sm ghost" id="bDocx">Enregistrer en Word (.docx)</button><button class="btn sm ghost" id="bEx">Exemple fictif</button><button class="btn sm danger" id="bNew">Nouvelle analyse</button></div></div></header>
@@ -239,10 +240,10 @@ textarea#out{width:100%;min-height:90px;background:var(--bg);border:1px solid va
 <div class="card"><h2>Texte à copier</h2><p class="muted">L’analyse copiée apparaît ici. Les saisies restent sur cet appareil (navigateur) : utilisez des initiales si l’appareil est partagé.</p><textarea id="out" readonly aria-label="Analyse en texte"></textarea></div></main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-var BIO=[{"n":"Hémoglobine","w":"Anémie, fatigue, essoufflement","u":"g/dL","lo":12,"hi":16,"hl":13,"hh":15,"note":"Sexe, âge, grossesse et altitude modifient l’interprétation."},{"n":"Ferritine","w":"Réserves en fer, fatigue, cheveux, règles","u":"µg/L","lo":15,"hi":150,"hl":50,"hh":100,"note":"Repère santé pédagogique, non universel."},{"n":"VGM / MCV","w":"Orientation d’une anémie","u":"fL","lo":80,"hi":100,"hl":85,"hh":95,"note":"À croiser avec hémoglobine, ferritine, B12 et folates."},{"n":"CRP","w":"Inflammation","u":"mg/L","lo":0,"hi":5,"hl":0,"hh":1,"note":"Une CRP basse n’exclut pas une problématique clinique."},{"n":"Leucocytes","w":"Réponse immunitaire","u":"G/L","lo":4,"hi":10,"hl":5,"hh":8,"note":"Interprétation avec formule leucocytaire."},{"n":"Plaquettes","w":"Hémostase","u":"G/L","lo":150,"hi":400,"hl":200,"hh":350,"note":"Avis médical si valeur très éloignée."},{"n":"Glycémie à jeun","w":"Métabolisme glucidique","u":"g/L","lo":0.7,"hi":1.1,"hl":0.75,"hh":0.95,"note":"Jeûne et contexte à confirmer."},{"n":"HbA1c","w":"Équilibre glycémique moyen","u":"%","lo":4,"hi":5.6,"hl":4.5,"hh":5.3,"note":"Les objectifs dépendent du contexte médical."},{"n":"Insuline à jeun","w":"Résistance à l’insuline, à contextualiser","u":"mUI/L","lo":2,"hi":25,"hl":3,"hh":10,"note":"Repère exploratoire, non diagnostique seul."},{"n":"Cholestérol total","w":"Risque cardiovasculaire global","u":"g/L","lo":0,"hi":2,"hl":0,"hh":2,"note":"La cible LDL dépend du risque cardiovasculaire global."},{"n":"LDL-cholestérol","w":"Risque cardiovasculaire","u":"g/L","lo":0,"hi":1.6,"hl":0,"hh":1.15,"note":"Cibles adaptées au niveau de risque."},{"n":"HDL-cholestérol","w":"Profil lipidique","u":"g/L","lo":0.4,"hi":1,"hl":0.6,"hh":1,"note":"Valeur à interpréter avec le profil complet."},{"n":"Triglycérides","w":"Profil lipidique / métabolisme","u":"g/L","lo":0,"hi":1.5,"hl":0,"hh":1,"note":"À interpréter à jeun si demandé."},{"n":"ASAT / AST","w":"Foie / muscle","u":"U/L","lo":0,"hi":35,"hl":0,"hh":25,"note":"Interprétation avec ALAT, GGT et contexte."},{"n":"ALAT / ALT","w":"Foie","u":"U/L","lo":0,"hi":45,"hl":0,"hh":30,"note":"Les intervalles varient selon le laboratoire."},{"n":"GGT","w":"Foie / voies biliaires","u":"U/L","lo":0,"hi":60,"hl":0,"hh":30,"note":"Sexe et laboratoire à prendre en compte."},{"n":"Créatinine","w":"Fonction rénale","u":"µmol/L","lo":45,"hi":110,"hl":60,"hh":90,"note":"Dépend du sexe et de la masse musculaire."},{"n":"DFG estimé","w":"Fonction rénale","u":"mL/min/1,73 m²","lo":60,"hi":130,"hl":90,"hh":120,"note":"Ne pas interpréter sans le contexte médical."},{"n":"TSH","w":"Régulation thyroïdienne","u":"mUI/L","lo":0.4,"hi":4,"hl":0.5,"hh":2.5,"note":"Grossesse, âge et traitement modifient les cibles."},{"n":"T4 libre","w":"Thyroïde","u":"ng/dL","lo":0.8,"hi":1.8,"hl":1,"hh":1.5,"note":"Unités parfois exprimées en pmol/L."},{"n":"Vitamine D 25-OH","w":"Statut vitaminique","u":"ng/mL","lo":30,"hi":100,"hl":40,"hh":60,"note":"Le seuil de suffisance dépend des recommandations et du contexte."},{"n":"Vitamine B12","w":"Hématologie, système nerveux","u":"pg/mL","lo":200,"hi":900,"hl":400,"hh":700,"note":"À croiser avec MMA/homocystéine si nécessaire."},{"n":"Folates / B9","w":"Hématologie, grossesse, fatigue","u":"ng/mL","lo":3,"hi":17,"hl":8,"hh":15,"note":"Interprétation avec B12."},{"n":"Magnésium sérique","w":"Neuromusculaire, fatigue","u":"mmol/L","lo":0.7,"hi":1,"hl":0.8,"hh":0.95,"note":"Le sérum ne reflète pas toujours les réserves tissulaires."},{"n":"Zinc","w":"Immunité, peau, phanères","u":"mg/L","lo":0.7,"hi":1.3,"hl":0.9,"hh":1.2,"note":"Méthode et prélèvement à vérifier."},{"n":"Homocystéine","w":"Métabolisme B12/B9/B6, cardiovasculaire","u":"µmol/L","lo":5,"hi":15,"hl":6,"hh":10,"note":"À interpréter avec B12, folates et fonction rénale."},{"n":"Acide urique","w":"Métabolisme purines, goutte","u":"mg/dL","lo":2.4,"hi":7,"hl":3.5,"hh":6,"note":"Sexe et antécédents de goutte à intégrer."},{"n":"Protéines totales","w":"Réserves protéiques, hydratation, inflammation","u":"g/L","lo":57,"hi":82,"hl":57,"hh":82,"note":"Repère = intervalle du laboratoire (Biogroup, électrophorèse capillaire). Valeurs à lire avec l’électrophorèse complète."},{"n":"Albumine (g/L)","w":"Nutrition, foie, reins, inflammation","u":"g/L","lo":40.2,"hi":47.6,"hl":40.2,"hh":47.6,"note":"Repère = intervalle du laboratoire (Biogroup, électrophorèse capillaire). Valeurs à lire avec l’électrophorèse complète."},{"n":"Alpha-1 globulines","w":"Phase inflammatoire","u":"g/L","lo":2.1,"hi":3.5,"hl":2.1,"hh":3.5,"note":"Repère = intervalle du laboratoire (Biogroup, électrophorèse capillaire). Valeurs à lire avec l’électrophorèse complète."},{"n":"Alpha-2 globulines","w":"Phase inflammatoire, reins","u":"g/L","lo":5.1,"hi":8.5,"hl":5.1,"hh":8.5,"note":"Repère = intervalle du laboratoire (Biogroup, électrophorèse capillaire). Valeurs à lire avec l’électrophorèse complète."},{"n":"Bêta-1 globulines","w":"Transport du fer (transferrine)","u":"g/L","lo":3.4,"hi":5.2,"hl":3.4,"hh":5.2,"note":"Repère = intervalle du laboratoire (Biogroup, électrophorèse capillaire). Valeurs à lire avec l’électrophorèse complète."},{"n":"Bêta-2 globulines","w":"Immunité, inflammation, foie","u":"g/L","lo":2.3,"hi":4.7,"hl":2.3,"hh":4.7,"note":"Repère = intervalle du laboratoire (Biogroup, électrophorèse capillaire). Valeurs à lire avec l’électrophorèse complète."},{"n":"Gamma globulines","w":"Immunité, inflammation chronique","u":"g/L","lo":null,"hi":null,"hl":null,"hh":null,"note":"Norme du laboratoire à saisir : elle n’est pas préremplie."},{"n":"Sodium sérique","w":"Hydratation, équilibre hydro-électrolytique","u":"mmol/L","lo":136,"hi":145,"hl":136,"hh":145,"note":"Repère = intervalle du laboratoire (potentiométrie indirecte)."},{"n":"Potassium sérique","w":"Muscles, cœur, reins","u":"mmol/L","lo":3.5,"hi":5.1,"hl":3.5,"hh":5.1,"note":"Repère = intervalle du laboratoire. Un prélèvement hémolysé peut fausser la valeur."}];
+var BIO=[{"n": "Hémoglobine", "w": "Anémie, fatigue, essoufflement", "u": "g/dL", "lo": 12, "hi": 16, "hl": 13, "hh": 15, "note": "Sexe, âge, grossesse et altitude modifient l’interprétation."}, {"n": "Ferritine", "w": "Réserves en fer, fatigue, cheveux, règles", "u": "µg/L", "lo": 15, "hi": 150, "hl": 50, "hh": 100, "note": "Repère santé pédagogique, non universel."}, {"n": "VGM / MCV", "w": "Orientation d’une anémie", "u": "fL", "lo": 80, "hi": 100, "hl": 85, "hh": 95, "note": "À croiser avec hémoglobine, ferritine, B12 et folates."}, {"n": "CRP", "w": "Inflammation", "u": "mg/L", "lo": 0, "hi": 5, "hl": 0, "hh": 1, "note": "Une CRP basse n’exclut pas une problématique clinique."}, {"n": "Leucocytes", "w": "Réponse immunitaire", "u": "G/L", "lo": 4, "hi": 10, "hl": 5, "hh": 8, "note": "Interprétation avec formule leucocytaire."}, {"n": "Plaquettes", "w": "Hémostase", "u": "G/L", "lo": 150, "hi": 400, "hl": 200, "hh": 350, "note": "Avis médical si valeur très éloignée."}, {"n": "Glycémie à jeun", "w": "Métabolisme glucidique", "u": "g/L", "lo": 0.7, "hi": 1.1, "hl": 0.75, "hh": 0.95, "note": "Jeûne et contexte à confirmer."}, {"n": "HbA1c", "w": "Équilibre glycémique moyen", "u": "%", "lo": 4, "hi": 5.6, "hl": 4.5, "hh": 5.3, "note": "Les objectifs dépendent du contexte médical."}, {"n": "Insuline à jeun", "w": "Résistance à l’insuline, à contextualiser", "u": "mUI/L", "lo": 2, "hi": 25, "hl": 3, "hh": 10, "note": "Repère exploratoire, non diagnostique seul."}, {"n": "Cholestérol total", "w": "Risque cardiovasculaire global", "u": "g/L", "lo": 0, "hi": 2, "hl": 0, "hh": 2, "note": "La cible LDL dépend du risque cardiovasculaire global."}, {"n": "LDL-cholestérol", "w": "Risque cardiovasculaire", "u": "g/L", "lo": 0, "hi": 1.6, "hl": 0, "hh": 1.15, "note": "Cibles adaptées au niveau de risque."}, {"n": "HDL-cholestérol", "w": "Profil lipidique", "u": "g/L", "lo": 0.4, "hi": 1, "hl": 0.6, "hh": 1, "note": "Valeur à interpréter avec le profil complet."}, {"n": "Triglycérides", "w": "Profil lipidique / métabolisme", "u": "g/L", "lo": 0, "hi": 1.5, "hl": 0, "hh": 1, "note": "À interpréter à jeun si demandé."}, {"n": "ASAT / AST", "w": "Foie / muscle", "u": "U/L", "lo": 0, "hi": 35, "hl": 0, "hh": 25, "note": "Interprétation avec ALAT, GGT et contexte."}, {"n": "ALAT / ALT", "w": "Foie", "u": "U/L", "lo": 0, "hi": 45, "hl": 0, "hh": 30, "note": "Les intervalles varient selon le laboratoire."}, {"n": "GGT", "w": "Foie / voies biliaires", "u": "U/L", "lo": 0, "hi": 60, "hl": 0, "hh": 30, "note": "Sexe et laboratoire à prendre en compte."}, {"n": "Créatinine", "w": "Fonction rénale", "u": "µmol/L", "lo": 45, "hi": 110, "hl": 60, "hh": 90, "note": "Dépend du sexe et de la masse musculaire."}, {"n": "DFG estimé", "w": "Fonction rénale", "u": "mL/min/1,73 m²", "lo": 60, "hi": 130, "hl": 90, "hh": 120, "note": "Ne pas interpréter sans le contexte médical."}, {"n": "TSH", "w": "Régulation thyroïdienne", "u": "mUI/L", "lo": 0.4, "hi": 4, "hl": 0.5, "hh": 2.5, "note": "Grossesse, âge et traitement modifient les cibles."}, {"n": "T4 libre", "w": "Thyroïde", "u": "ng/dL", "lo": 0.8, "hi": 1.8, "hl": 1, "hh": 1.5, "note": "Unités parfois exprimées en pmol/L."}, {"n": "Vitamine D 25-OH", "w": "Statut vitaminique", "u": "ng/mL", "lo": 30, "hi": 100, "hl": 40, "hh": 60, "note": "Le seuil de suffisance dépend des recommandations et du contexte."}, {"n": "Vitamine B12", "w": "Hématologie, système nerveux", "u": "pg/mL", "lo": 200, "hi": 900, "hl": 400, "hh": 700, "note": "À croiser avec MMA/homocystéine si nécessaire."}, {"n": "Folates / B9", "w": "Hématologie, grossesse, fatigue", "u": "ng/mL", "lo": 3, "hi": 17, "hl": 8, "hh": 15, "note": "Interprétation avec B12."}, {"n": "Magnésium sérique", "w": "Neuromusculaire, fatigue", "u": "mmol/L", "lo": 0.7, "hi": 1, "hl": 0.8, "hh": 0.95, "note": "Le sérum ne reflète pas toujours les réserves tissulaires."}, {"n": "Zinc", "w": "Immunité, peau, phanères", "u": "mg/L", "lo": 0.7, "hi": 1.3, "hl": 0.9, "hh": 1.2, "note": "Méthode et prélèvement à vérifier."}, {"n": "Homocystéine", "w": "Métabolisme B12/B9/B6, cardiovasculaire", "u": "µmol/L", "lo": 5, "hi": 15, "hl": 6, "hh": 10, "note": "À interpréter avec B12, folates et fonction rénale."}, {"n": "Acide urique", "w": "Métabolisme purines, goutte", "u": "mg/dL", "lo": 2.4, "hi": 7, "hl": 3.5, "hh": 6, "note": "Sexe et antécédents de goutte à intégrer."}, {"n": "Protéines totales", "w": "Réserves protéiques, hydratation, inflammation", "u": "g/L", "lo": 57, "hi": 82, "hl": 57, "hh": 82, "note": "Repère = intervalle du laboratoire (Biogroup, électrophorèse capillaire). Valeurs à lire avec l’électrophorèse complète."}, {"n": "Albumine (g/L)", "w": "Nutrition, foie, reins, inflammation", "u": "g/L", "lo": 40.2, "hi": 47.6, "hl": 40.2, "hh": 47.6, "note": "Repère = intervalle du laboratoire (Biogroup, électrophorèse capillaire). Valeurs à lire avec l’électrophorèse complète."}, {"n": "Alpha-1 globulines", "w": "Phase inflammatoire", "u": "g/L", "lo": 2.1, "hi": 3.5, "hl": 2.1, "hh": 3.5, "note": "Repère = intervalle du laboratoire (Biogroup, électrophorèse capillaire). Valeurs à lire avec l’électrophorèse complète."}, {"n": "Alpha-2 globulines", "w": "Phase inflammatoire, reins", "u": "g/L", "lo": 5.1, "hi": 8.5, "hl": 5.1, "hh": 8.5, "note": "Repère = intervalle du laboratoire (Biogroup, électrophorèse capillaire). Valeurs à lire avec l’électrophorèse complète."}, {"n": "Bêta-1 globulines", "w": "Transport du fer (transferrine)", "u": "g/L", "lo": 3.4, "hi": 5.2, "hl": 3.4, "hh": 5.2, "note": "Repère = intervalle du laboratoire (Biogroup, électrophorèse capillaire). Valeurs à lire avec l’électrophorèse complète."}, {"n": "Bêta-2 globulines", "w": "Immunité, inflammation, foie", "u": "g/L", "lo": 2.3, "hi": 4.7, "hl": 2.3, "hh": 4.7, "note": "Repère = intervalle du laboratoire (Biogroup, électrophorèse capillaire). Valeurs à lire avec l’électrophorèse complète."}, {"n": "Gamma globulines", "w": "Immunité, inflammation chronique", "u": "g/L", "lo": null, "hi": null, "hl": null, "hh": null, "note": "Norme du laboratoire à saisir : elle n’est pas préremplie."}, {"n": "Sodium sérique", "w": "Hydratation, équilibre hydro-électrolytique", "u": "mmol/L", "lo": 136, "hi": 145, "hl": 136, "hh": 145, "note": "Repère = intervalle du laboratoire (potentiométrie indirecte)."}, {"n": "Potassium sérique", "w": "Muscles, cœur, reins", "u": "mmol/L", "lo": 3.5, "hi": 5.1, "hl": 3.5, "hh": 5.1, "note": "Repère = intervalle du laboratoire. Un prélèvement hémolysé peut fausser la valeur."}, {"n": "Hématies (globules rouges)", "w": "Transport de l’oxygène, anémie ou sang concentré", "u": "T/L", "lo": 3.8, "hi": 5.9, "hl": 4.0, "hh": 5.2, "note": "Repère santé pédagogique, non universel ; norme = intervalle du laboratoire (Biogroup, bilan du 11/12/2026)."}, {"n": "Hématocrite", "w": "Part des globules rouges dans le sang", "u": "%", "lo": 34, "hi": 45, "hl": 36, "hh": 44, "note": "Repère santé pédagogique, non universel ; norme = intervalle du laboratoire (Biogroup, bilan du 11/12/2026)."}, {"n": "TCMH (teneur en hémoglobine)", "w": "Hémoglobine contenue dans un globule rouge", "u": "pg", "lo": 24.4, "hi": 34.0, "hl": 27, "hh": 32, "note": "Repère santé pédagogique, non universel ; norme = intervalle du laboratoire (Biogroup, bilan du 11/12/2026)."}, {"n": "CCMH (concentration en hémoglobine)", "w": "Concentration en hémoglobine des globules rouges", "u": "g/dL", "lo": 31.0, "hi": 36.0, "hl": 32, "hh": 35, "note": "Repère santé pédagogique, non universel ; norme = intervalle du laboratoire (Biogroup, bilan du 11/12/2026)."}, {"n": "IDR (variation de taille des globules rouges)", "w": "Variabilité de la taille des globules rouges", "u": "%", "lo": 11, "hi": 16, "hl": 11.5, "hh": 14.5, "note": "Repère santé pédagogique, non universel ; norme = intervalle du laboratoire (Biogroup, bilan du 11/12/2026)."}, {"n": "Polynucléaires neutrophiles", "w": "Défenses contre les bactéries", "u": "G/L", "lo": 1.0, "hi": 7.5, "hl": 2.0, "hh": 6.0, "note": "Repère santé pédagogique, non universel ; norme = intervalle du laboratoire (Biogroup, bilan du 11/12/2026)."}, {"n": "Polynucléaires éosinophiles", "w": "Allergies, parasites", "u": "G/L", "lo": 0.02, "hi": 0.58, "hl": 0.02, "hh": 0.5, "note": "Repère santé pédagogique, non universel ; norme = intervalle du laboratoire (Biogroup, bilan du 11/12/2026)."}, {"n": "Polynucléaires basophiles", "w": "Allergies, inflammation", "u": "G/L", "lo": 0.0, "hi": 0.11, "hl": 0.0, "hh": 0.1, "note": "Repère santé pédagogique, non universel ; norme = intervalle du laboratoire (Biogroup, bilan du 11/12/2026)."}, {"n": "Lymphocytes", "w": "Défenses antivirales et mémoire immunitaire", "u": "G/L", "lo": 1.3, "hi": 3.6, "hl": 1.5, "hh": 3.3, "note": "Repère santé pédagogique, non universel ; norme = intervalle du laboratoire (Biogroup, bilan du 11/12/2026)."}, {"n": "Monocytes", "w": "Nettoyage et réparation des tissus", "u": "G/L", "lo": 0.15, "hi": 1.0, "hl": 0.2, "hh": 0.8, "note": "Repère santé pédagogique, non universel ; norme = intervalle du laboratoire (Biogroup, bilan du 11/12/2026)."}, {"n": "Volume plaquettaire moyen (VPM)", "w": "Taille des plaquettes", "u": "fL", "lo": 8.8, "hi": 12.2, "hl": 9.0, "hh": 11.5, "note": "Repère santé pédagogique, non universel ; norme = intervalle du laboratoire (Biogroup, bilan du 11/12/2026)."}];
 /* ===== Biologie : conséquences possibles, causes possibles et pistes naturopathiques (non diagnostique, sans dose) ===== */
-var BIOG=["Hématologie","Fer et inflammation","Protéines sériques (électrophorèse)","Ionogramme et minéraux","Glucides","Lipides","Foie","Reins et urate","Thyroïde","Vitamines et micronutriments"];
-var BIOGRP={"Hémoglobine":0,"VGM / MCV":0,"Leucocytes":0,"Plaquettes":0,"Ferritine":1,"CRP":1,"Protéines totales":2,"Albumine (g/L)":2,"Alpha-1 globulines":2,"Alpha-2 globulines":2,"Bêta-1 globulines":2,"Bêta-2 globulines":2,"Gamma globulines":2,"Sodium sérique":3,"Potassium sérique":3,"Magnésium sérique":3,"Glycémie à jeun":4,"HbA1c":4,"Insuline à jeun":4,"Cholestérol total":5,"LDL-cholestérol":5,"HDL-cholestérol":5,"Triglycérides":5,"ASAT / AST":6,"ALAT / ALT":6,"GGT":6,"Créatinine":7,"DFG estimé":7,"Acide urique":7,"TSH":8,"T4 libre":8,"Vitamine D 25-OH":9,"Vitamine B12":9,"Folates / B9":9,"Zinc":9,"Homocystéine":9};
+var BIOG=["Hématologie","Fer et inflammation","Protéines sériques (électrophorèse)","Ionogramme et minéraux","Glucides","Lipides","Foie","Reins et urate","Thyroïde","Vitamines et micronutriments","Globules blancs (formule)"];
+var BIOGRP={"Hémoglobine":0,"VGM / MCV":0,"Leucocytes":0,"Plaquettes":0,"Ferritine":1,"CRP":1,"Protéines totales":2,"Albumine (g/L)":2,"Alpha-1 globulines":2,"Alpha-2 globulines":2,"Bêta-1 globulines":2,"Bêta-2 globulines":2,"Gamma globulines":2,"Sodium sérique":3,"Potassium sérique":3,"Magnésium sérique":3,"Glycémie à jeun":4,"HbA1c":4,"Insuline à jeun":4,"Cholestérol total":5,"LDL-cholestérol":5,"HDL-cholestérol":5,"Triglycérides":5,"ASAT / AST":6,"ALAT / ALT":6,"GGT":6,"Créatinine":7,"DFG estimé":7,"Acide urique":7,"TSH":8,"T4 libre":8,"Vitamine D 25-OH":9,"Vitamine B12":9,"Folates / B9":9,"Zinc":9,"Homocystéine":9,"Hématies (globules rouges)":0,"Hématocrite":0,"TCMH (teneur en hémoglobine)":0,"CCMH (concentration en hémoglobine)":0,"IDR (variation de taille des globules rouges)":0,"Polynucléaires neutrophiles":10,"Polynucléaires éosinophiles":10,"Polynucléaires basophiles":10,"Lymphocytes":10,"Monocytes":10,"Volume plaquettaire moyen (VPM)":0};
 var BIOX={
 "Hémoglobine":{
  lo:{c:"Moins d’oxygène transporté : fatigue, essoufflement à l’effort, pâleur, vertiges, froid, difficulté à se concentrer.",k:"Manque de fer (règles abondantes, apports faibles, mauvaise absorption, saignement discret), carence en B12 ou B9, inflammation chronique, maladie digestive (cœliaque, Crohn), grossesse, maladie rénale.",n:"Aliments riches en fer (viande, poisson, œufs) et fer végétal associé à de la vitamine C ; café et thé loin des repas ; soutien de la digestion et de l’acidité gastrique ; compléter en fer, B9 ou B12 seulement selon le bilan et avec le médecin.",o:"En parler au médecin pour chercher la cause."},
@@ -346,9 +347,223 @@ var BIOX={
  hi:{c:"Peut gêner l’absorption du cuivre.",k:"Compléments en excès.",n:"Pause des compléments avec le médecin.",o:"Avis médical."}},
 "Homocystéine":{
  hi:{c:"Marqueur vasculaire lié aux vitamines B : risque cardiovasculaire, fatigue.",k:"Manque de B6, B9 ou B12, tabac, café excessif, insuffisance rénale, hypothyroïdie.",n:"Légumes verts, légumineuses, œufs, poissons ; arrêt du tabac ; vitamines B selon le bilan.",o:"Avis médical."},
- lo:{c:"Rarement un souci.",k:"Apport élevé en B, grossesse.",n:"Aucune.",o:"À relier au contexte."}}
+ lo:{c:"Rarement un souci.",k:"Apport élevé en B, grossesse.",n:"Aucune.",o:"À relier au contexte."}},
+"Hématies (globules rouges)":{
+ lo:{c:"Moins de globules rouges : fatigue, essoufflement, pâleur, vertiges.",k:"Manque de fer, de B12 ou de B9, saignements, inflammation chronique, maladie digestive ou rénale, grossesse.",n:"Aliments riches en fer avec vitamine C, B12 et folates alimentaires, digestion soutenue ; compléments seulement selon le bilan.",o:"En parler au médecin avec l’hémoglobine et la ferritine."},
+ hi:{c:"Sang plus concentré : maux de tête, teint rouge, sensation de lourdeur.",k:"Déshydratation, tabac, altitude, apnée du sommeil, maladie pulmonaire, trouble sanguin.",n:"Hydratation régulière, arrêt du tabac, sommeil de qualité ; ne pas ajouter de fer sans bilan.",o:"Avis médical, à lire avec l’hémoglobine et l’hématocrite."}
+},
+"Hématocrite":{
+ lo:{c:"Sang dilué ou peu de globules rouges : fatigue, pâleur, essoufflement.",k:"Anémie (fer, B12, B9), saignements, inflammation, grossesse, hyperhydratation.",n:"Alimentation riche en fer, B12 et folates ; compléter seulement après le bilan.",o:"En parler au médecin avec l’hémoglobine et la ferritine."},
+ hi:{c:"Sang plus épais : maux de tête, teint rouge, jambes lourdes, risque circulatoire si très élevé.",k:"Déshydratation, tabac, altitude, apnée du sommeil, maladie pulmonaire, trouble sanguin.",n:"Boire régulièrement dans la journée, arrêter le tabac, soigner le sommeil et la respiration nocturne ; ni fer ni stimulant sans avis.",o:"Avis médical, surtout si l’hémoglobine est aussi haute."}
+},
+"TCMH (teneur en hémoglobine)":{
+ lo:{c:"Globules rouges pauvres en hémoglobine : fatigue, pâleur, signes d’une carence en fer.",k:"Manque de fer, thalassémie, inflammation chronique.",n:"Aliments riches en fer avec vitamine C, café et thé à distance des repas ; complément seulement avec avis médical.",o:"En parler au médecin avec la ferritine et l’hémoglobine."},
+ hi:{c:"Globules rouges chargés en hémoglobine, souvent grands.",k:"Manque de B12 ou de B9, alcool, thyroïde, foie.",n:"Aliments riches en B12 et en folates, alcool réduit.",o:"Avis médical avec le VGM, la B12 et les folates."}
+},
+"CCMH (concentration en hémoglobine)":{
+ lo:{c:"Globules rouges pâles : fatigue, signes d’une carence en fer.",k:"Manque de fer, inflammation chronique, thalassémie.",n:"Aliments riches en fer avec vitamine C ; digestion soutenue.",o:"En parler au médecin avec la ferritine."},
+ hi:{c:"Valeur rarement significative, parfois artefact du prélèvement.",k:"Déshydratation du globule, anomalie des globules rouges, erreur de mesure.",n:"Hydratation ; pas de piste naturopathique propre.",o:"Avis médical si la valeur est confirmée."}
+},
+"IDR (variation de taille des globules rouges)":{
+ lo:{c:"Peu de signification en pratique.",k:"Variation normale ou erreur de mesure.",n:"Pas de piste naturopathique propre.",o:"Le médecin la lit avec l’hémogramme."},
+ hi:{c:"Globules rouges de tailles très différentes : fatigue possible ; souvent un signe précoce de carence.",k:"Manque de fer, de B12 ou de B9, mélange de carences, jeune carence en cours de correction.",n:"Alimentation riche en fer, B12 et folates ; digestion soutenue ; compléments selon le bilan.",o:"En parler au médecin avec la ferritine, la B12 et les folates."}
+},
+"Polynucléaires neutrophiles":{
+ lo:{c:"Défenses antibactériennes réduites : infections plus faciles, fatigue.",k:"Infection virale récente, certains médicaments, carence en B12 ou en cuivre, trouble sanguin, ethnicité (valeurs plus basses sans gravité).",n:"Sommeil, protéines suffisantes, B12 et zinc alimentaires ; éviter de stimuler le système immunitaire sans avis.",o:"Avis médical, surtout si la baisse persiste ou s’il y a de la fièvre."},
+ hi:{c:"Infection ou inflammation en cours, stress physique, fatigue.",k:"Infection bactérienne, inflammation, tabac, stress, corticoïdes, surpoids.",n:"Mode de vie anti-inflammatoire, arrêt du tabac, gestion du stress, sommeil.",o:"Avis médical s’il y a de la fièvre, des douleurs ou une valeur très haute."}
+},
+"Polynucléaires éosinophiles":{
+ lo:{c:"Peu de signification en pratique.",k:"Stress aigu, corticoïdes, début d’infection.",n:"Pas de piste naturopathique propre.",o:"Le médecin la lit avec le reste de l’hémogramme."},
+ hi:{c:"Terrain allergique ou irritation : démangeaisons, nez qui coule, asthme, eczéma, troubles digestifs.",k:"Allergies, asthme, eczéma, parasites, intolérances alimentaires, médicaments, maladie digestive.",n:"Repérer les déclencheurs, soutenir la digestion et la barrière de la peau et de l’intestin, anti-inflammatoire alimentaire.",o:"Avis médical : allergie, parasites ou autre cause à chercher."}
+},
+"Polynucléaires basophiles":{
+ lo:{c:"Valeur sans signification particulière.",k:"Variation normale, stress, corticoïdes.",n:"Pas de piste naturopathique propre.",o:"Le médecin la lit avec le reste de l’hémogramme."},
+ hi:{c:"Terrain allergique ou inflammatoire.",k:"Allergie, inflammation chronique, thyroïde basse, maladie sanguine rare.",n:"Repérer les déclencheurs allergiques, alimentation anti-inflammatoire.",o:"Avis médical."}
+},
+"Lymphocytes":{
+ lo:{c:"Défenses moindres : infections répétées, fatigue, récupération lente.",k:"Stress ou fatigue prolongés, infection récente, carences (zinc, protéines), corticoïdes, déficit immunitaire.",n:"Sommeil, protéines, zinc et vitamine D alimentaires ; gestion du stress ; aucune stimulation immunitaire sans avis.",o:"Avis médical si la baisse est durable ou s’il y a des infections répétées."},
+ hi:{c:"Réaction immunitaire récente : fatigue, ganglions possibles.",k:"Infection virale récente, stress, tabac, inflammation chronique, maladie sanguine.",n:"Repos, sommeil, alimentation anti-inflammatoire.",o:"Avis médical si la hausse persiste ou s’accompagne de signes."}
+},
+"Monocytes":{
+ lo:{c:"Peu de signification en pratique.",k:"Variation normale, corticoïdes, fatigue.",n:"Pas de piste naturopathique propre.",o:"Le médecin la lit avec le reste de l’hémogramme."},
+ hi:{c:"Inflammation ou infection en cours ou en récupération.",k:"Infection récente, inflammation chronique, maladie auto-immune, tabac, stress.",n:"Alimentation anti-inflammatoire, sommeil, arrêt du tabac.",o:"Avis médical si la hausse est durable."}
+},
+"Volume plaquettaire moyen (VPM)":{
+ lo:{c:"Plaquettes petites : peu de signification isolée.",k:"Production médullaire réduite, médicaments, certaines carences.",n:"Alimentation variée, B12 et folates ; pas de piste propre.",o:"Avis médical si les plaquettes sont aussi basses."},
+ hi:{c:"Plaquettes jeunes ou grandes : peu de signification isolée.",k:"Renouvellement rapide des plaquettes, inflammation, tabac, thyroïde, maladie cardiovasculaire.",n:"Mode de vie anti-inflammatoire, arrêt du tabac.",o:"Avis médical si les plaquettes sont aussi anormales."}
+}
 };
+/* ===== Enchaînements physiologiques entre résultats (pédagogique, non diagnostique, sans dose) ===== */
+var BIOC=[
+{t:"Sang concentré : globules rouges, circulation et reins",f:function(s){return s("Hémoglobine")==="hi"||s("Hématocrite")==="hi"||s("Hématies (globules rouges)")==="hi"},
+ only:{"Sodium sérique":"hi","Protéines totales":"hi","DFG estimé":"lo","Créatinine":"hi"},
+ els:["Hémoglobine","Hématocrite","Hématies (globules rouges)","DFG estimé","Créatinine","Sodium sérique","Protéines totales"],
+ st:["Le sang est fait de plasma (de l’eau avec des protéines et des sels) et de cellules. Si le plasma diminue (peu de boissons, chaleur, sueur, diarrhée, diurétiques) ou si la moelle fabrique plus de globules rouges (tabac, manque d’oxygène la nuit, altitude), la part de cellules augmente : l’hématocrite et l’hémoglobine montent.",
+ "Physiquement, un sang plus riche en cellules est plus visqueux, comme un sirop moins fluide : il passe moins facilement dans les petits vaisseaux et le cœur doit pousser un peu plus fort.",
+ "Les reins filtrent le sang sous pression. Si le volume de plasma baisse, la pression de filtration baisse : le débit de filtration (DFG) et la créatinine peuvent bouger, sans qu’il y ait forcément une maladie rénale.",
+ "Le manque d’eau concentre aussi le sodium et les protéines du sang. L’organisme retient alors l’eau (hormone antidiurétique), ce qui donne des urines foncées et de la soif."],
+ r:"Tête lourde ou maux de tête, fatigue, jambes lourdes, urines foncées, teint rouge.",
+ a:"Boire régulièrement toute la journée, soupes et légumes riches en eau, tabac et alcool réduits, sommeil de qualité ; ni fer ni stimulant sans bilan ; chercher une apnée du sommeil avec le médecin."},
+{t:"Reins : filtration, hydratation et tension",f:function(s){return s("DFG estimé")==="lo"||s("Créatinine")==="hi"},
+ only:{"Hématocrite":"hi","Protéines totales":"lo"},
+ els:["DFG estimé","Créatinine","Sodium sérique","Potassium sérique","Acide urique","Hématocrite","Protéines totales"],
+ st:["Chaque rein filtre le sang à travers des millions de minuscules filtres. Ce débit de filtration (DFG) dépend de la pression du sang qui arrive et de la quantité de plasma disponible.",
+ "La créatinine est un déchet des muscles que les reins éliminent. Si la filtration baisse, elle s’accumule ; elle monte aussi avec une masse musculaire forte, de la viande en grande quantité ou de la créatine.",
+ "Une baisse légère et récente du DFG est souvent liée à un manque d’eau, à la tension, aux anti-inflammatoires ou à un dosage unique : c’est l’évolution sur plusieurs bilans qui compte.",
+ "Les reins règlent aussi le sodium et le potassium : s’ils filtrent moins bien, l’eau et le sel sont moins bien éliminés, ce qui peut faire monter la tension et fatiguer le cœur."],
+ r:"Souvent rien. Parfois fatigue, urines foncées ou mousseuses, œdèmes, tension élevée.",
+ a:"Hydratation régulière, sel modéré, aucun anti-inflammatoire ni complément de créatine ou protéines en poudre sans avis, suivi du DFG sur plusieurs bilans avec le médecin."},
+{t:"Réserves en fer basses : du stock à la fatigue",f:function(s){return s("Ferritine")==="lo"},
+ only:{"Hémoglobine":"lo","VGM / MCV":"lo","TCMH (teneur en hémoglobine)":"lo","CCMH (concentration en hémoglobine)":"lo","IDR (variation de taille des globules rouges)":"hi"},
+ els:["Ferritine","Hémoglobine","VGM / MCV","TCMH (teneur en hémoglobine)","CCMH (concentration en hémoglobine)","IDR (variation de taille des globules rouges)"],
+ st:["La ferritine est l’entrepôt de fer. Le fer sert à fabriquer l’hémoglobine, qui transporte l’oxygène, mais aussi des enzymes des muscles, de la thyroïde, des follicules des cheveux et la dopamine du cerveau.",
+ "Quand le stock baisse, l’organisme protège d’abord l’hémoglobine : le sang peut paraître normal alors que les tissus manquent déjà de fer.",
+ "Les tissus qui se renouvellent vite ou consomment beaucoup d’énergie sont touchés en premier : cheveux, ongles, muscles, cerveau.",
+ "Si le déficit se poursuit, les globules rouges deviennent petits et pâles (VGM, TCMH et CCMH bas, IDR élevé), puis l’hémoglobine baisse : c’est l’anémie."],
+ r:"Fatigue, chute de cheveux, ongles cassants, jambes sans repos, essoufflement, concentration difficile.",
+ a:"Aliments riches en fer avec vitamine C, café et thé à distance des repas, repas calmes pour l’acidité gastrique ; chercher la cause (règles, apports, absorption) avec le médecin avant tout complément."},
+{t:"Fer, thyroïde et acidité gastrique : un cercle qui s’entretient",f:function(s){return s("TSH")==="hi"&&(s("Ferritine")==="lo"||s("Hémoglobine")==="lo")},
+ only:{"Hémoglobine":"lo","Folates / B9":"lo","Vitamine B12":"lo","Zinc":"lo"},
+ els:["TSH","Ferritine","Hémoglobine","Folates / B9","Vitamine B12","Zinc"],
+ st:["La thyroïde fabrique ses hormones avec une enzyme, la thyroperoxydase, qui a besoin de fer. Un stock de fer bas freine donc la production d’hormones.",
+ "L’hypophyse, qui surveille le niveau d’hormones, envoie plus de TSH pour stimuler la thyroïde : une TSH haute est ce signal d’appel.",
+ "Une thyroïde ralentie diminue aussi la production d’acide gastrique et ralentit la digestion, ce qui réduit l’absorption du fer, de la B12 et du zinc.",
+ "Cela forme un cercle : moins de fer, thyroïde moins efficace, moins d’acidité, encore moins de fer absorbé. Les maladies auto-immunes de la thyroïde sont parfois associées à d’autres troubles digestifs, à explorer avec le médecin."],
+ r:"Fatigue profonde, frilosité, peau et cheveux secs, constipation, humeur basse.",
+ a:"Protéines suffisantes, sélénium et zinc alimentaires, repas calmes et bien mastiqués, pas d’iode ni d’algues sans avis ; médecin pour T4 libre, anticorps et cause de la carence en fer."},
+{t:"TSH haute : un métabolisme qui tourne au ralenti",f:function(s){return s("TSH")==="hi"},
+ only:{"T4 libre":"lo","Cholestérol total":"hi","LDL-cholestérol":"hi","Triglycérides":"hi","DFG estimé":"lo"},
+ els:["TSH","T4 libre","Cholestérol total","LDL-cholestérol","DFG estimé","Triglycérides","Ferritine"],
+ st:["La TSH est l’ordre envoyé par l’hypophyse à la thyroïde. Quand elle monte, la thyroïde répond moins bien : il faut « crier plus fort ».",
+ "Les hormones thyroïdiennes règlent la vitesse à laquelle les cellules brûlent leur énergie. Avec moins d’hormones : moins de chaleur produite, transit plus lent, peau plus sèche.",
+ "Le foie élimine moins bien le LDL-cholestérol et les reins reçoivent un peu moins de sang : le cholestérol peut monter et le DFG baisser légèrement.",
+ "Une TSH légèrement haute isolée peut être passagère (infection, fatigue, récupération). On la recontrôle avant de conclure, avec la T4 libre."],
+ r:"Fatigue, frilosité, constipation, peau sèche, cheveux qui tombent, prise de poids, humeur basse.",
+ a:"Protéines suffisantes, sélénium alimentaire, gestion du stress et du sommeil ; pas d’iode ni d’algues sans avis ; recontrôle et T4 libre avec le médecin."},
+{t:"TSH basse : un métabolisme qui s’emballe",f:function(s){return s("TSH")==="lo"},
+ els:["TSH","T4 libre","Potassium sérique","Hémoglobine"],
+ st:["Une TSH basse indique que la thyroïde produit plus d’hormones que nécessaire, ou qu’elle reçoit un traitement en excès : l’hypophyse freine alors son signal.",
+ "Trop d’hormones accélèrent la combustion : le cœur bat plus vite, la température monte, le transit s’accélère, le sommeil se fragmente.",
+ "Les muscles et les os sont davantage sollicités : fonte musculaire et renouvellement osseux accélérés si cela dure."],
+ r:"Palpitations, nervosité, chaleur, amaigrissement, diarrhée, sommeil léger.",
+ a:"Pas de complément d’iode, d’algues ni de stimulant ; avis médical rapide pour T4 libre, T3 et anticorps."},
+{t:"Folates : renouvellement des cellules et méthylation",f:function(s){return s("Folates / B9")==="lo"},
+ only:{"Vitamine B12":"lo","Homocystéine":"hi","VGM / MCV":"hi","Hémoglobine":"lo","Leucocytes":"lo","Plaquettes":"lo"},
+ els:["Folates / B9","Vitamine B12","Homocystéine","VGM / MCV","Hémoglobine","Leucocytes","Plaquettes"],
+ st:["Les folates (vitamine B9) servent à fabriquer l’ADN et à renouveler les cellules qui se divisent vite : moelle osseuse (sang), muqueuse digestive, cheveux, peau.",
+ "Avec la B12, ils font tourner le cycle de la méthylation : il transforme l’homocystéine en méthionine, utile au système nerveux et à la fabrication des neurotransmetteurs.",
+ "Si les folates manquent, le renouvellement ralentit : globules rouges plus gros, muqueuse digestive fragile (donc absorption moindre), cheveux fragiles, humeur plus basse. L’homocystéine peut monter.",
+ "Les folates sont fragiles à la chaleur et à la lumière. Peu de légumes verts frais, des légumes trop cuits, l’alcool, une mauvaise absorption ou des besoins accrus (grossesse, stress) les abaissent."],
+ r:"Fatigue, irritabilité, bouche sensible, cheveux et peau fragiles, humeur basse.",
+ a:"Légumes verts crus ou peu cuits, légumineuses, agrumes, œufs ; alcool réduit ; soutien de la digestion ; complément avec avis, surtout en projet de grossesse."},
+{t:"Vitamine B12 : acidité gastrique, sang et système nerveux",f:function(s){return s("Vitamine B12")==="lo"||(s("Homocystéine")==="hi"&&s("VGM / MCV")==="hi")},
+ only:{"Folates / B9":"lo","Homocystéine":"hi","VGM / MCV":"hi","Hémoglobine":"lo"},
+ els:["Vitamine B12","Folates / B9","Homocystéine","VGM / MCV","Hémoglobine"],
+ st:["La B12 est libérée des aliments par l’acide de l’estomac, puis absorbée grâce à une protéine, le facteur intrinsèque. Peu d’acidité, un estomac irrité ou certains médicaments gênent ce parcours.",
+ "Elle sert à fabriquer les globules rouges et la gaine des nerfs. Un manque donne des globules plus gros (VGM élevé) et un système nerveux moins bien isolé.",
+ "Avec les folates, elle assure la méthylation : si elle manque, l’homocystéine s’accumule et fatigue les vaisseaux."],
+ r:"Fatigue, fourmillements, mémoire moins fiable, langue sensible, humeur basse.",
+ a:"Aliments d’origine animale ou enrichis, soutien de la digestion (mastication, repas calmes), avis médical sur la cause et le complément."},
+{t:"Inflammation : fer, protéines du sang et énergie",f:function(s,o){var n=0;if(o("CRP")==="hi")n++;if(o("Alpha-1 globulines")==="hi")n++;if(o("Alpha-2 globulines")==="hi")n++;if(o("Albumine (g/L)")==="lo")n++;if(o("Leucocytes")==="hi")n++;if(o("Polynucléaires neutrophiles")==="hi")n++;return n>=1&&(o("CRP")==="hi"||n>=2)},
+ only:{"Hémoglobine":"lo","Albumine (g/L)":"lo","Leucocytes":"hi","Polynucléaires neutrophiles":"hi","Gamma globulines":"hi","CRP":"hi","Alpha-1 globulines":"hi","Alpha-2 globulines":"hi"},
+ els:["CRP","Alpha-1 globulines","Alpha-2 globulines","Albumine (g/L)","Ferritine","Hémoglobine","Leucocytes","Polynucléaires neutrophiles","Gamma globulines"],
+ st:["Lors d’une inflammation, les cellules immunitaires libèrent des messagers (comme l’interleukine 6) qui ordonnent au foie de fabriquer des protéines d’alerte : CRP, alpha-1 et alpha-2 globulines.",
+ "Le foie produit en même temps moins d’albumine, qui baisse quand l’inflammation dure.",
+ "Ces messagers augmentent aussi l’hepcidine, qui enferme le fer dans les cellules : le fer circulant baisse, la ferritine peut monter et masquer un manque de fer, et une anémie inflammatoire peut apparaître.",
+ "L’organisme détourne de l’énergie vers l’immunité : fatigue, courbatures, récupération lente."],
+ r:"Fatigue, douleurs diffuses, récupération lente, parfois fièvre légère.",
+ a:"Chercher la cause avec le médecin (infection, digestion, auto-immunité, mode de vie) ; alimentation anti-inflammatoire, sommeil, activité douce, tabac et alcool réduits."},
+{t:"Insuline, sucre et graisses du sang",f:function(s){return (s("Glycémie à jeun")==="hi"||s("HbA1c")==="hi"||s("Insuline à jeun")==="hi")&&(s("Triglycérides")==="hi"||s("HDL-cholestérol")==="lo")},
+ els:["Glycémie à jeun","HbA1c","Insuline à jeun","Triglycérides","HDL-cholestérol","Acide urique","ALAT / ALT","GGT"],
+ st:["Après un repas sucré, l’insuline fait entrer le sucre dans les cellules. Avec des repas riches en sucres rapides, la sédentarité et la graisse abdominale, les cellules répondent moins bien : le pancréas produit plus d’insuline.",
+ "L’insuline élevée pousse le foie à transformer l’excès de sucre en graisses : les triglycérides montent et le HDL protecteur baisse.",
+ "Le foie se charge en graisses (foie gras), ce qui peut faire monter ALAT et GGT, et l’acide urique monte aussi.",
+ "C’est un enchaînement réversible : activité, repas moins sucrés et mieux répartis, sommeil et stress mieux gérés."],
+ r:"Coups de fatigue après les repas, fringales, ventre qui s’arrondit, somnolence.",
+ a:"Repas riches en fibres et protéines, sucres rapides limités, marche après les repas, activité musculaire, sommeil ; avis médical pour le contrôle glycémique."},
+{t:"Foie, bile et digestion",f:function(s){return s("ALAT / ALT")==="hi"||s("ASAT / AST")==="hi"||s("GGT")==="hi"},
+ els:["ASAT / AST","ALAT / ALT","GGT","Triglycérides","Glycémie à jeun","Albumine (g/L)"],
+ st:["Le foie est une usine : il filtre le sang, fabrique la bile, stocke les sucres et transforme les graisses.",
+ "Quand il est surchargé (excès de sucres, d’alcool, de médicaments, graisse dans ses cellules), ses cellules libèrent des enzymes dans le sang : ALAT, ASAT, GGT.",
+ "La bile devient moins fluide et la digestion des graisses plus lente : lourdeur après les repas, ballonnements, parfois nausées.",
+ "Un foie moins efficace élimine moins bien les hormones et le cholestérol, d’où des répercussions sur le cycle, le sommeil et les graisses du sang."],
+ r:"Digestion lourde, intolérance à l’alcool ou aux repas gras, fatigue, parfois rien.",
+ a:"Alcool stoppé, repas allégés en graisses cuites et en sucres, légumes amers, hydratation ; pas de cure « détox » ni de plantes du foie sans avis."},
+{t:"Vitamine D, magnésium, calcium et muscles",f:function(s){return s("Vitamine D 25-OH")==="lo"||s("Magnésium sérique")==="lo"},
+ els:["Vitamine D 25-OH","Magnésium sérique","Zinc","Potassium sérique"],
+ st:["La vitamine D est fabriquée par la peau avec le soleil, puis activée par le foie et les reins ; le magnésium est nécessaire à cette activation.",
+ "Elle fait absorber le calcium par l’intestin et le fixer dans l’os. Elle module aussi l’immunité et l’humeur.",
+ "Le calcium fait contracter les muscles et le magnésium les fait relâcher : si le magnésium manque, les muscles restent contractés, d’où crampes et sommeil moins réparateur.",
+ "Le stress prolongé fait perdre du magnésium dans les urines, ce qui entretient le cercle."],
+ r:"Crampes, fourmillements, sommeil léger, fatigue, douleurs musculaires.",
+ a:"Exposition au soleil adaptée, poissons gras, œufs, légumes verts, oléagineux, repos et gestion du stress ; compléments avec avis (doses à valider)."},
+{t:"Défenses immunitaires et mode de vie",f:function(s,o){return o("Lymphocytes")==="lo"||o("Polynucléaires neutrophiles")==="lo"||o("Leucocytes")==="lo"||o("Gamma globulines")==="lo"},
+ els:["Leucocytes","Lymphocytes","Polynucléaires neutrophiles","Gamma globulines","Zinc","Vitamine D 25-OH"],
+ st:["Les cellules immunitaires sont fabriquées dans la moelle osseuse : elles ont besoin de protéines, de fer, de zinc, de B12 et de folates.",
+ "Le sommeil court et le stress prolongé font monter le cortisol, qui diminue le nombre de lymphocytes et la réponse aux virus.",
+ "Une infection récente, certains médicaments ou une ethnicité à valeurs basses sans gravité peuvent aussi expliquer une baisse."],
+ r:"Infections plus fréquentes, récupération lente, fatigue.",
+ a:"Sommeil, protéines et légumes variés, zinc et vitamine D alimentaires, gestion du stress ; aucune stimulation immunitaire sans avis ; avis médical si la baisse persiste."},
+{t:"Terrain allergique, peau et intestin",f:function(s){return s("Polynucléaires éosinophiles")==="hi"||s("Polynucléaires basophiles")==="hi"},
+ els:["Polynucléaires éosinophiles","Polynucléaires basophiles","Gamma globulines","CRP"],
+ st:["Les éosinophiles et les basophiles libèrent de l’histamine et des substances inflammatoires quand l’organisme croit rencontrer un allergène ou un parasite.",
+ "Une barrière intestinale ou cutanée fragile laisse passer davantage de particules : le système immunitaire reste en alerte.",
+ "Le stress, le manque de sommeil et certains aliments mal tolérés entretiennent cette alerte."],
+ r:"Démangeaisons, nez qui coule, asthme, eczéma, troubles digestifs, intolérances.",
+ a:"Repérer les déclencheurs avec un carnet, soutenir la barrière digestive et cutanée, alimentation anti-inflammatoire ; avis médical pour l’allergie ou les parasites."},
+{t:"Protéines du sang basses : nutrition, foie et reins",f:function(s){return s("Albumine (g/L)")==="lo"||s("Protéines totales")==="lo"},
+ els:["Albumine (g/L)","Protéines totales","Gamma globulines","CRP","DFG estimé"],
+ st:["L’albumine est fabriquée par le foie à partir des acides aminés des protéines alimentaires.",
+ "Elle retient l’eau dans les vaisseaux (pression oncotique) et transporte hormones, minéraux et médicaments.",
+ "Quand elle baisse (apports insuffisants, malabsorption, inflammation, fuite par les reins ou le foie), l’eau passe dans les tissus : œdèmes, récupération lente."],
+ r:"Œdèmes, fatigue, cicatrisation lente, fonte musculaire.",
+ a:"Protéines digestes à chaque repas, repas fractionnés, soutien de la digestion ; avis médical rapide pour trouver la cause."},
+{t:"Sodium, potassium et excitabilité des muscles",f:function(s){return s("Sodium sérique")==="lo"||s("Sodium sérique")==="hi"||s("Potassium sérique")==="lo"||s("Potassium sérique")==="hi"},
+ els:["Sodium sérique","Potassium sérique","Magnésium sérique","Créatinine","DFG estimé"],
+ st:["Le sodium et le potassium créent des différences d’électricité de part et d’autre des membranes des cellules : c’est ce qui fait battre le cœur et contracter les muscles.",
+ "Ils dépendent de l’eau bue, des reins, des médicaments et des pertes digestives (vomissements, diarrhée).",
+ "Un écart marqué donne crampes, faiblesse ou palpitations : il se corrige avec le médecin, jamais seul."],
+ r:"Crampes, faiblesse, palpitations, confusion si l’écart est important.",
+ a:"Hydratation adaptée, aucun sel ni potassium ajoutés sans avis, avis médical rapide si l’écart est net."},
+{t:"Homocystéine, vitamines B et vaisseaux",f:function(s){return s("Homocystéine")==="hi"},
+ els:["Homocystéine","Vitamine B12","Folates / B9","Créatinine","TSH"],
+ st:["L’homocystéine est un déchet normal du métabolisme des protéines, recyclé grâce aux vitamines B9, B12 et B6.",
+ "Si une vitamine manque, si les reins filtrent moins ou si la thyroïde est lente, elle s’accumule.",
+ "En excès, elle irrite la paroi des vaisseaux, ce qui justifie de corriger la cause."],
+ r:"Souvent rien. Fatigue, mémoire moins fiable si carence associée.",
+ a:"Légumes verts, œufs, poissons, légumineuses ; avis médical pour la cause et le complément."},
+{t:"Acide urique, purines et reins",f:function(s){return s("Acide urique")==="hi"},
+ els:["Acide urique","DFG estimé","Triglycérides","Glycémie à jeun","ALAT / ALT"],
+ st:["L’acide urique est le déchet des purines (viandes, abats, bière, fructose). Environ deux tiers sont éliminés par les reins.",
+ "L’insuline élevée et la déshydratation diminuent cette élimination ; l’alcool et le fructose en fabriquent davantage.",
+ "En excès, il peut cristalliser dans les articulations (goutte) ou les reins (calculs)."],
+ r:"Souvent rien. Articulations douloureuses, orteil gonflé, parfois calculs.",
+ a:"Hydratation, alcool et boissons sucrées réduits, charge en purines modérée ; avis médical si douleurs articulaires."},
+{t:"Cholestérol : fabrication, transport et risque",f:function(s){return s("LDL-cholestérol")==="hi"||s("Cholestérol total")==="hi"},
+ els:["LDL-cholestérol","Cholestérol total","HDL-cholestérol","Triglycérides","TSH","Glycémie à jeun"],
+ st:["Environ 80 % du cholestérol est fabriqué par le foie, le reste vient de l’alimentation : la production dépend de l’insuline, de la thyroïde et de l’inflammation.",
+ "Le LDL transporte le cholestérol vers les tissus et le HDL le ramène au foie.",
+ "Un LDL élevé, surtout avec un terrain métabolique ou une thyroïde lente, favorise les dépôts dans les artères."],
+ r:"Souvent rien.",
+ a:"Fibres, légumes, poissons gras, huile d’olive, activité régulière ; interpréter avec le risque cardiovasculaire global avec le médecin."},
+{t:"Plaquettes et coagulation",f:function(s){return s("Plaquettes")==="lo"||s("Plaquettes")==="hi"},
+ els:["Plaquettes","Volume plaquettaire moyen (VPM)","Ferritine","CRP","Vitamine B12","Folates / B9"],
+ st:["Les plaquettes, fabriquées dans la moelle, bouchent les petites brèches des vaisseaux.",
+ "Elles augmentent souvent lors d’un manque de fer ou d’une inflammation. Elles baissent avec certains virus, l’alcool ou une carence en B12 ou en folates.",
+ "Le volume plaquettaire moyen indique si la moelle les renouvelle vite (plaquettes grandes) ou lentement."],
+ r:"Souvent rien. Saignements faciles ou ecchymoses si baisse marquée.",
+ a:"Chercher la cause avec le médecin ; alimentation variée riche en fer, B12 et folates."},
+{t:"Zinc : défenses, peau et thyroïde",f:function(s){return s("Zinc")==="lo"},
+ els:["Zinc","TSH","Lymphocytes","Ferritine"],
+ st:["Le zinc est un cofacteur de plus de 300 enzymes : il sert aux défenses, à la cicatrisation, à la peau et à la conversion des hormones thyroïdiennes.",
+ "Il s’absorbe mal quand l’acidité gastrique est basse ou en présence de beaucoup de céréales complètes et de café.",
+ "Une carence ralentit la réparation de la peau et du goût, et affaiblit les défenses."],
+ r:"Peau sèche, cicatrisation lente, infections répétées, ongles fragiles.",
+ a:"Fruits de mer, œufs, graines de courge, viandes, légumineuses trempées ; compléments avec avis."}
+];
+
 var BIOP=[
+{t:"Sang concentré (globules rouges élevés)",f:function(s){return (s("Hémoglobine")==="hi"?1:0)+(s("Hématocrite")==="hi"?1:0)+(s("Hématies (globules rouges)")==="hi"?1:0)>=2},c:"Hémoglobine, hématocrite ou globules rouges élevés ensemble : sang plus épais, souvent lié à une hydratation insuffisante.",k:"Boissons insuffisantes, tabac, altitude, apnée du sommeil, maladie pulmonaire, trouble sanguin.",n:"Hydratation régulière tout au long de la journée, arrêt du tabac, sommeil de qualité ; ni fer ni stimulant sans avis.",o:"Avis médical, notamment pour chercher une apnée du sommeil ou une cause sanguine."},
 {t:"Profil évocateur d’une carence en fer",f:function(s){return s("Hémoglobine")==="lo"&&(s("Ferritine")==="lo"||s("VGM / MCV")==="lo")||(s("Ferritine")==="lo"&&s("Bêta-1 globulines")==="hi")},c:"Hémoglobine basse avec réserves en fer basses ou globules petits : tableau classique de manque de fer.",k:"Règles abondantes, apports faibles, mauvaise absorption, saignement discret, maladie digestive.",n:"Fer alimentaire avec vitamine C, café et thé loin des repas, soutien de la digestion ; complément seulement après avis médical.",o:"Chercher la cause avec le médecin."},
 {t:"Réserves en fer basses sans anémie",f:function(s){return s("Ferritine")==="lo"&&s("Hémoglobine")!=="lo"},c:"Fatigue, cheveux, ongles et jambes sans repos peuvent apparaître avant l’anémie.",k:"Apports insuffisants, règles abondantes, absorption réduite.",n:"Alimentation riche en fer, repas calmes, vitamine C ; compléter avec avis médical.",o:"Parler de la ferritine avec le médecin."},
 {t:"Profil évocateur d’un manque de B12 ou de B9",f:function(s){return s("VGM / MCV")==="hi"&&(s("Vitamine B12")==="lo"||s("Folates / B9")==="lo"||s("Homocystéine")==="hi")||(s("Vitamine B12")==="lo"&&s("Homocystéine")==="hi")},c:"Globules rouges gros, B12 ou B9 basses ou homocystéine haute : fatigue, fourmillements, mémoire.",k:"Alimentation végétale, faible acidité gastrique, malabsorption, alcool.",n:"Aliments riches en B12 et B9, soutien digestif, alcool réduit ; supplémentation selon le médecin.",o:"Chercher la cause avec le médecin."},
@@ -356,7 +571,7 @@ var BIOP=[
 {t:"Excès de gammaglobulines",f:function(s){return s("Gamma globulines")==="hi"},c:"Les défenses sont activées de façon prolongée. Seul le médecin peut dire si le tracé est « en cloche » (réaction) ou s’il y a un pic isolé à explorer.",k:"Infection chronique, hépatite, maladie auto-immune, gammapathie.",n:"Mode de vie anti-inflammatoire ; aucune stimulation immunitaire (échinacée, champignons) avant l’avis.",o:"Avis médical."},
 {t:"Baisse des gammaglobulines",f:function(s){return s("Gamma globulines")==="lo"},c:"Défenses moindres, infections répétées possibles.",k:"Déficit immunitaire, médicaments, pertes de protéines.",n:"Sommeil, protéines, prévention des infections, gestion du stress.",o:"Avis médical."},
 {t:"Protéines basses : nutrition, foie ou reins à explorer",f:function(s){return s("Albumine (g/L)")==="lo"&&s("Protéines totales")==="lo"},c:"Réserves protéiques faibles, œdèmes possibles, récupération lente.",k:"Apports insuffisants, malabsorption, maladie du foie ou des reins, inflammation.",n:"Protéines digestes à chaque repas, repas fractionnés, soutien de la digestion.",o:"Avis médical rapide : urines, foie, inflammation."},
-{t:"Hydratation à vérifier",f:function(s){var n=0;if(s("Sodium sérique")==="hi")n++;if(s("Protéines totales")==="hi")n++;if(s("Albumine (g/L)")==="hi")n++;if(s("Créatinine")==="hi")n++;if(s("Hémoglobine")==="hi")n++;return n>=2},c:"Sang concentré : soif, urines foncées, maux de tête, fatigue.",k:"Boissons insuffisantes, chaleur, effort, diarrhée.",n:"Boire régulièrement tout au long de la journée, eau peu minéralisée, tisanes, soupes ; adapter à l’effort et à la chaleur.",o:"Contrôle si les valeurs persistent."},
+{t:"Hydratation à vérifier",f:function(s){var n=0;if(s("Sodium sérique")==="hi")n++;if(s("Protéines totales")==="hi")n++;if(s("Albumine (g/L)")==="hi")n++;if(s("Créatinine")==="hi")n++;if(s("Hémoglobine")==="hi")n++;if(s("Hématocrite")==="hi")n++;return n>=2},c:"Sang concentré : soif, urines foncées, maux de tête, fatigue.",k:"Boissons insuffisantes, chaleur, effort, diarrhée.",n:"Boire régulièrement tout au long de la journée, eau peu minéralisée, tisanes, soupes ; adapter à l’effort et à la chaleur.",o:"Contrôle si les valeurs persistent."},
 {t:"Ionogramme à surveiller",f:function(s){return s("Sodium sérique")!=null||s("Potassium sérique")!=null},c:"Sodium et potassium commandent les muscles, le cœur et l’équilibre en eau : un écart marqué peut donner crampes, faiblesse, palpitations ou confusion.",k:"Diurétiques, vomissements, diarrhées, apports en eau, reins, médicaments.",n:"Ni sel ni potassium ajoutés sans avis ; hydratation adaptée ; fruits et légumes variés.",o:"Avis médical rapide en cas de palpitations ou de confusion."},
 {t:"Profil métabolique",f:function(s){var g=(s("Glycémie à jeun")==="hi"||s("HbA1c")==="hi"||s("Insuline à jeun")==="hi");var l=(s("Triglycérides")==="hi"||s("HDL-cholestérol")==="lo");return g&&l},c:"Sucre élevé associé à des triglycérides hauts ou à un HDL bas : profil de résistance à l’insuline, souvent lié à une graisse abdominale et à un foie gras.",k:"Sucres rapides, sédentarité, surpoids abdominal, sommeil court, stress.",n:"Assiette protéines-fibres-bonnes graisses, marche après les repas, musculation, sommeil, alcool réduit.",o:"Avis médical : bilan métabolique complet."},
 {t:"Foie sollicité",f:function(s){return (s("ASAT / AST")==="hi"?1:0)+(s("ALAT / ALT")==="hi"?1:0)+(s("GGT")==="hi"?1:0)>=1},c:"Fatigue, digestion lourde, intolérance à l’alcool ou aux repas gras ; souvent aucun signe.",k:"Foie gras, alcool, médicaments, hépatite, calculs biliaires, surpoids.",n:"Alcool stoppé, alimentation allégée en graisses cuites et en sucres, activité ; pas de cure « détox » ni de plantes du foie sans écarter les calculs biliaires.",o:"Avis médical."},
@@ -408,6 +623,9 @@ function dxDoc(text){
     if(/^ANALYSE DE TERRAIN/.test(sec)){rows=[["Terrain","Signes et facteurs","Part","Priorité"]];
       tb.forEach(function(t){var m=/^(.*?) : (\d+) \((.*?)\) · (\d+ ?%)(?: · (PRIORITÉ \d))?$/.exec(t);rows.push(m?[m[1],m[2]+" ("+m[3]+")",m[4],m[5]||""]:[t,"","",""])});
       b.push(dxTbl(rows,[3700,2900,1100,1938],1))}
+    else if(/^VALEURS SAISIES/.test(sec)){rows=[["Analyse","Résultat","Norme labo","Repère santé","Statut"]];
+      tb.forEach(function(t){var m=/^(.*?) : (.*)$/.exec(t),p=m?m[2].split(" · "):[];rows.push(m?[m[1],p[0]||"",p[1]||"",p[2]||"",p[3]||""]:[t,"","","",""])});
+      b.push(dxTbl(rows,[2300,1500,1700,1700,2438],1))}
     else{rows=[["Analyse","Résultat","Lecture"]];
       tb.forEach(function(t){var m=/^(.*?) : (.*?) · (.*)$/.exec(t);rows.push(m?[m[1],m[2],m[3]]:[t,"","" ])});
       b.push(dxTbl(rows,[2500,1900,5238],1))}
@@ -421,7 +639,7 @@ function dxDoc(text){
     if(isH){flushKv();flushTb();sec=tt;b.push(dxP(dxRun(tt,{b:1,c:DXC.blue,sz:26}),{st:"Heading1",keep:1}));continue}
     var kvm=!indent&&/^([A-ZÉÈÀÂÊÎÔÛÇ’' ]{3,24}) : (.+)$/.exec(tt);
     if(kvm&&!/^IMC\b/.test(tt)&&sec===""){kv.push([kvm[1].charAt(0)+kvm[1].slice(1).toLowerCase(),kvm[2]]);continue}
-    if(kvm&&sec!==""&&!/^- /.test(tt)){flushTb();kv.push([kvm[1].charAt(0)+kvm[1].slice(1).toLowerCase(),kvm[2]]);
+    if(kvm&&sec!==""&&!/^- /.test(tt)&&!/^(VALEURS|À SURVEILLER|LECTURE|ENCHAÎNEMENTS|DANS LA NORME)/.test(sec)){flushTb();kv.push([kvm[1].charAt(0)+kvm[1].slice(1).toLowerCase(),kvm[2]]);
       var nx=(L[i+1]||"").trim();if(!/^([A-ZÉÈÀÂÊÎÔÛÇ’' ]{3,24}) : /.test(nx))flushKv();continue}
     flushKv();
     if(sec===""){b.push(dxP(dxRun(tt,{c:DXC.muted,sz:20}),{st:"Subtitle",sp:40}));continue}
@@ -432,7 +650,7 @@ function dxDoc(text){
     if(nm&&!indent){flushTb();b.push(dxP(dxRun(nm[1]+". ",{b:1,c:DXC.blue,sz:23})+dxRun(nm[2],{b:1,c:DXC.navy,sz:23}),{st:"Heading3",keep:1}));continue}
     var bl=/^- (.*)$/.exec(tt);
     if(bl&&!indent){
-      if(/^(ANALYSE DE TERRAIN|BIOLOGIE)/.test(sec)){tb.push(bl[1]);continue}
+      if(/^(ANALYSE DE TERRAIN|BIOLOGIE|VALEURS SAISIES)/.test(sec)){tb.push(bl[1]);continue}
       flushTb();b.push(dxP(dxRuns(bl[1]),shade({num:1,sp:50})));continue}
     flushTb();
     if(indent){
@@ -486,12 +704,16 @@ function copyText(t,ta){
 /* ---- analyse ---- */
 function norms(b){var r=S.vals[b.n]||{};
   var lo=r.lo!=null&&r.lo!==""?num(r.lo):b.lo,hi=r.hi!=null&&r.hi!==""?num(r.hi):b.hi;return {lo:lo,hi:hi}}
+function hn(b){var r=S.vals[b.n]||{};var lo=r.hl!=null&&r.hl!==""?num(r.hl):b.hl,hi=r.hh!=null&&r.hh!==""?num(r.hh):b.hh;return {lo:lo,hi:hi}}
+function fmtR(lo,hi){return (lo==null&&hi==null)?"—":(lo==null?"?":fv(lo))+" à "+(hi==null?"?":fv(hi))}
+function stText(x){if(!x)return "";if(x.lvl==="out")return x.d==="lo"?"Sous la norme":"Au-dessus de la norme";if(x.lvl==="soft")return x.d==="lo"?"Dans la norme, sous le repère santé":"Dans la norme, au-dessus du repère santé";if(x.lvl==="ok")return "Dans la norme";return "Norme à saisir"}
+function pillOf(x){if(!x)return "";var c=x.lvl==="out"?"alert":(x.lvl==="ok"?"ok":"warn");return '<span class="pill '+c+'">'+stText(x)+'</span>'}
 function dirOf(b){var r=S.vals[b.n]||{},v=num(r.v);if(v==null)return null;var n=norms(b);
   if(n.lo!=null&&v<n.lo)return {d:"lo",lvl:"out"};
   if(n.hi!=null&&v>n.hi)return {d:"hi",lvl:"out"};
   if(n.lo==null&&n.hi==null)return {d:null,lvl:"nonorm"};
-  if(b.hl!=null&&v<b.hl)return {d:"lo",lvl:"soft"};
-  if(b.hh!=null&&v>b.hh)return {d:"hi",lvl:"soft"};
+  var h=hn(b);if(h.lo!=null&&v<h.lo)return {d:"lo",lvl:"soft"};
+  if(h.hi!=null&&v>h.hi)return {d:"hi",lvl:"soft"};
   return {d:null,lvl:"ok"}}
 function stateMap(){var m={};BIO.forEach(function(b){var x=dirOf(b);m[b.n]=x&&x.d&&x.lvl==="out"?x.d:(x&&x.d?x.d+"~":null);var v=num((S.vals[b.n]||{}).v);if(v==null)m[b.n]=null});return m}
 function analysis(){
@@ -503,7 +725,15 @@ function analysis(){
     if(x.lvl==="out")out.push(it);else soft.push(it)});
   var m=stateMap(),sf=function(n){var s=m[n];return s?s.replace("~",""):null};
   var pat=BIOP.filter(function(p){try{return p.f(sf)}catch(e){return false}});
-  return {out:out,soft:soft,ok:ok,miss:miss,nonorm:nonorm,pat:pat,ent:ent}}
+  var so=function(n){var v=m[n];return v&&v.indexOf("~")<0?v:null};
+  var ch=BIOC.filter(function(c){try{return c.f(sf,so)}catch(e){return false}}).map(function(c){var items=c.els.map(function(n){var b=BIO.filter(function(x){return x.n===n})[0];var d=m[n];if(!b||!d)return null;if(c.only&&c.only[n]&&d.replace("~","")!==c.only[n])return null;return {b:b,v:num((S.vals[n]||{}).v),d:d.replace("~",""),soft:d.indexOf("~")>-1}}).filter(Boolean);return {c:c,items:items}});
+  var cnt={};ch.forEach(function(x){x.items.forEach(function(it){cnt[it.b.n]=(cnt[it.b.n]||0)+1})});
+  var top=Object.keys(cnt).filter(function(k){return cnt[k]>=2}).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,4);
+  var lead="";if(ch.length){lead=ch.length+" enchaînement"+(ch.length>1?"s":"")+" ressort"+(ch.length>1?"ent":"")+" de ce bilan. ";
+    if(top.length)lead+="Les éléments qui reviennent le plus sont "+top.map(function(k){return k+" ("+cnt[k]+" enchaînements)"}).join(", ")+" : ce sont les maillons centraux, agir dessus (avec le médecin) peut soulager plusieurs enchaînements à la fois. ";
+    else lead+="Chacun se lit séparément : aucun élément ne se retrouve dans plusieurs enchaînements. ";
+    lead+="Les symptômes viennent rarement d’un seul résultat : ils naissent de la façon dont ces éléments s’entraînent les uns les autres."}
+  return {out:out,soft:soft,ok:ok,miss:miss,nonorm:nonorm,pat:pat,ent:ent,ch:ch,lead:lead}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function fv(x){return String(x).replace(".",",")}
 /* ---- rendu ---- */
@@ -512,10 +742,10 @@ function render(){
   h+='<div class="card"><h2>Résultats de la prise de sang</h2><p class="muted">Saisissez la valeur et, si besoin, les normes de votre laboratoire (modifiables). Les cases vides sont ignorées. Les normes ne sont pas inventées : celles qui sont préremplies viennent du rapport fourni ou de repères usuels.</p>';
   BIOG.forEach(function(g,gi){
     var rows=BIO.filter(function(b){return BIOGRP[b.n]===gi});if(!rows.length)return;
-    h+='<h3 class="grp">'+esc(g)+'</h3><div class="tbl"><table class="suivi bio"><thead><tr><th>Analyse</th><th>Valeur</th><th>Norme labo</th><th>Statut</th></tr></thead><tbody>';
+    h+='<h3 class="grp">'+esc(g)+'</h3><div class="tbl"><table class="suivi bio"><thead><tr><th>Analyse</th><th>Valeur</th><th>Norme labo</th><th>Repère santé</th><th>Statut</th></tr></thead><tbody>';
     rows.forEach(function(b){var r=S.vals[b.n]||{},n=norms(b),x=dirOf(b),i=BIO.indexOf(b);
-      var pill="";if(x){if(x.lvl==="out")pill='<span class="pill alert">'+(x.d==="lo"?"Sous la norme":"Au-dessus de la norme")+'</span>';else if(x.lvl==="soft")pill='<span class="pill warn">'+(x.d==="lo"?"Dans la norme, sous le repère santé":"Dans la norme, au-dessus du repère santé")+'</span>';else if(x.lvl==="ok")pill='<span class="pill ok">Dans la norme</span>';else pill='<span class="pill warn">Norme à saisir</span>'}
-      h+='<tr><td><b>'+esc(b.n)+'</b><br><small>'+esc(b.w)+'</small></td><td class="nw"><input class="mini-in" data-i="'+i+'" data-k="v" inputmode="decimal" aria-label="Valeur '+esc(b.n)+'" value="'+esc(r.v==null?"":r.v)+'"> <small>'+esc(b.u)+'</small></td><td class="nw"><input class="mini-in" data-i="'+i+'" data-k="lo" inputmode="decimal" aria-label="Norme basse '+esc(b.n)+'" placeholder="min" value="'+esc(r.lo!=null&&r.lo!==""?r.lo:(b.lo==null?"":b.lo))+'"> à <input class="mini-in" data-i="'+i+'" data-k="hi" inputmode="decimal" aria-label="Norme haute '+esc(b.n)+'" placeholder="max" value="'+esc(r.hi!=null&&r.hi!==""?r.hi:(b.hi==null?"":b.hi))+'"></td><td class="bst">'+pill+'</td></tr>'});
+      var pill=pillOf(x);
+      h+='<tr><td><b>'+esc(b.n)+'</b><br><small>'+esc(b.w)+'</small></td><td class="nw"><input class="mini-in" data-i="'+i+'" data-k="v" inputmode="decimal" aria-label="Valeur '+esc(b.n)+'" value="'+esc(r.v==null?"":r.v)+'"> <small>'+esc(b.u)+'</small></td><td class="nw"><input class="mini-in" data-i="'+i+'" data-k="lo" inputmode="decimal" aria-label="Norme basse '+esc(b.n)+'" placeholder="min" value="'+esc(r.lo!=null&&r.lo!==""?r.lo:(b.lo==null?"":b.lo))+'"> à <input class="mini-in" data-i="'+i+'" data-k="hi" inputmode="decimal" aria-label="Norme haute '+esc(b.n)+'" placeholder="max" value="'+esc(r.hi!=null&&r.hi!==""?r.hi:(b.hi==null?"":b.hi))+'"></td><td class="nw"><input class="mini-in" data-i="'+i+'" data-k="hl" inputmode="decimal" aria-label="Repère santé bas '+esc(b.n)+'" placeholder="min" value="'+esc(r.hl!=null&&r.hl!==""?r.hl:(b.hl==null?"":b.hl))+'"> à <input class="mini-in" data-i="'+i+'" data-k="hh" inputmode="decimal" aria-label="Repère santé haut '+esc(b.n)+'" placeholder="max" value="'+esc(r.hh!=null&&r.hh!==""?r.hh:(b.hh==null?"":b.hh))+'"></td><td class="bst">'+pill+'</td></tr>'});
     h+='</tbody></table></div>'});
   h+='</div><div id="ana"></div>';
   $("view").innerHTML=h;renderAna()}
@@ -530,6 +760,8 @@ function renderAna(){var a=analysis(),h="";
   h+='<div class="note warn" style="margin-top:10px"><b>À savoir :</b> description possible, jamais un diagnostic. Toute valeur hors norme du laboratoire est à voir avec le médecin. Aucune dose n’est indiquée : compléments et plantes se valident avec le médecin ou le pharmacien (traitements, grossesse, reins, foie).</div></div>';
   if(a.pat.length){h+='<div class="card"><h2>Lecture d’ensemble</h2><p class="muted">Les valeurs ne se lisent pas isolément : voici les liens qui ressortent.</p>';
     a.pat.forEach(function(p){h+='<div class="bcard pat"><div class="bhead"><b>'+esc(p.t)+'</b></div><p><b>Ce que cela peut entraîner</b> : '+esc(p.c)+'</p><p><b>Causes possibles</b> : '+esc(p.k)+'</p><p><b>Pistes naturopathiques</b> : '+esc(p.n)+'</p><p><b>Orientation</b> : '+esc(p.o)+'</p></div>'});h+='</div>'}
+  if(a.ch.length){h+='<div class="card"><h2>Enchaînements entre vos résultats</h2><p class="muted">Comment les éléments qui ressortent s’influencent dans le corps, pour comprendre d’où peuvent venir les symptômes. Ce sont des mécanismes possibles, pas un diagnostic.</p><div class="note" style="margin-top:8px"><b>Fil conducteur :</b> '+esc(a.lead)+'</div>';
+    a.ch.forEach(function(x,i){h+='<div class="bcard pat"><div class="bhead"><b>'+(i+1)+'. '+esc(x.c.t)+'</b></div><p><b>Éléments concernés</b> : '+x.items.map(function(it){return esc(it.b.n)+" "+esc(fv(it.v))+" "+esc(it.b.u)+" ("+(it.soft?"tendance ":"")+(it.d==="lo"?"basse":"haute")+")"}).join(" ; ")+'</p><p><b>Ce qui se passe dans le corps</b></p><ol class="cstep">'+x.c.st.map(function(t){return '<li>'+esc(t)+'</li>'}).join("")+'</ol><p><b>Ce que la personne peut ressentir</b> : '+esc(x.c.r)+'</p><p><b>Où agir</b> : '+esc(x.c.a)+'</p></div>'});h+='</div>'}
   if(a.out.length){h+='<div class="card"><h2>Valeurs hors norme du laboratoire</h2>';a.out.forEach(function(it){h+=itemCard(it,false)});h+='</div>'}
   if(a.soft.length){h+='<div class="card"><h2>À surveiller : dans la norme, hors repère santé</h2><p class="muted">Ces valeurs sont acceptées par le laboratoire mais s’éloignent du repère santé utilisé en naturopathie. Elles ne sont pas anormales : elles orientent l’hygiène de vie.</p>';a.soft.forEach(function(it){h+=itemCard(it,true)});h+='</div>'}
   if(a.nonorm.length){h+='<div class="card"><h2>Norme à saisir</h2><p>'+a.nonorm.map(function(b){return esc(b.n)}).join(", ")+' : une valeur est saisie mais aucune norme du laboratoire. Renseignez-la pour obtenir l’analyse.</p></div>'}
@@ -539,10 +771,12 @@ function txt(){var a=analysis(),L=[];
   L.push("ANALYSE DE BIOLOGIE"+(S.nom?" — "+S.nom:""));L.push("Date du bilan : "+fdate(S.date));if(S.notes)L.push("Contexte : "+S.notes);L.push("");
   L.push("Document d’aide à la lecture, non diagnostique. Toute valeur hors norme est à voir avec le médecin. Aucune dose n’est indiquée.");L.push("");
   if(a.pat.length){L.push("LECTURE D’ENSEMBLE");a.pat.forEach(function(p){L.push(p.t);L.push("Ce que cela peut entraîner : "+p.c);L.push("Causes possibles : "+p.k);L.push("Pistes naturopathiques : "+p.n);L.push("Orientation : "+p.o);L.push("")})}
+  if(a.ch.length){L.push("ENCHAÎNEMENTS ENTRE VOS RÉSULTATS");L.push("Comment les éléments qui ressortent s’influencent dans le corps, pour comprendre d’où peuvent venir les symptômes. Mécanismes possibles, pas un diagnostic.");L.push("Fil conducteur : "+a.lead);L.push("");
+    a.ch.forEach(function(x,i){L.push((i+1)+". "+x.c.t);L.push("Éléments concernés : "+x.items.map(function(it){return it.b.n+" "+fv(it.v)+" "+it.b.u+" ("+(it.soft?"tendance ":"")+(it.d==="lo"?"basse":"haute")+")"}).join(" ; "));L.push("Ce qui se passe dans le corps :");x.c.st.forEach(function(t){L.push("- "+t)});L.push("Ce que la personne peut ressentir : "+x.c.r);L.push("Où agir : "+x.c.a);L.push("")})}
   function blk(t,arr,soft){if(!arr.length)return;L.push(t);arr.forEach(function(it){var dl=it.d==="lo"?"basse":"haute";L.push(it.b.n+" : "+fv(it.v)+" "+it.b.u+" ("+(soft?"tendance ":"")+dl+")");if(it.t){L.push("Ce que cela peut entraîner : "+it.t.c);L.push("Causes possibles : "+it.t.k);L.push("Pistes naturopathiques : "+it.t.n);L.push("Orientation : "+it.t.o)}L.push("")})}
   blk("VALEURS HORS NORME DU LABORATOIRE",a.out,false);blk("À SURVEILLER : DANS LA NORME, HORS REPÈRE SANTÉ",a.soft,true);
   if(a.ok.length){L.push("DANS LA NORME");L.push(a.ok.map(function(b){return b.n}).join(", ")+".");L.push("")}
-  L.push("VALEURS SAISIES");BIO.forEach(function(b){var r=S.vals[b.n]||{};if(num(r.v)!=null){var n=norms(b);L.push("- "+b.n+" : "+r.v+" "+b.u+(n.lo!=null||n.hi!=null?" (norme "+(n.lo==null?"?":n.lo)+" à "+(n.hi==null?"?":n.hi)+")":""))}});
+  L.push("VALEURS SAISIES");BIO.forEach(function(b){var r=S.vals[b.n]||{};if(num(r.v)!=null){var n=norms(b),h=hn(b);L.push("- "+b.n+" : "+fv(r.v)+" "+b.u+" · "+fmtR(n.lo,n.hi)+" · "+fmtR(h.lo,h.hi)+" · "+stText(dirOf(b)))}});
   return L.join("\n")}
 /* ---- exemple fictif ---- */
 var EX={"Hémoglobine":11.8,"Ferritine":14,"VGM / MCV":84,"CRP":6,"Vitamine D 25-OH":21,"Albumine (g/L)":38,"Alpha-2 globulines":9.1,"Gamma globulines":14,"Protéines totales":74,"Sodium sérique":139,"Potassium sérique":4.2,"Glycémie à jeun":0.95,"Triglycérides":1.6,"HDL-cholestérol":0.48};
@@ -550,8 +784,7 @@ var EX={"Hémoglobine":11.8,"Ferritine":14,"VGM / MCV":84,"CRP":6,"Vitamine D 25
 document.addEventListener("input",function(e){var t=e.target;
   if(t.id==="fNom"){S.nom=t.value;save();return}if(t.id==="fDate"){S.date=t.value;save();return}if(t.id==="fNotes"){S.notes=t.value;save();return}
   if(t.dataset&&t.dataset.i!=null){var b=BIO[+t.dataset.i],r=S.vals[b.n]||(S.vals[b.n]={});r[t.dataset.k]=t.value;save();
-    var tr=t.closest("tr");var x=dirOf(b),pill="";if(x){if(x.lvl==="out")pill='<span class="pill alert">'+(x.d==="lo"?"Sous la norme":"Au-dessus de la norme")+'</span>';else if(x.lvl==="soft")pill='<span class="pill warn">'+(x.d==="lo"?"Dans la norme, sous le repère santé":"Dans la norme, au-dessus du repère santé")+'</span>';else if(x.lvl==="ok")pill='<span class="pill ok">Dans la norme</span>';else pill='<span class="pill warn">Norme à saisir</span>'}
-    tr.querySelector(".bst").innerHTML=pill;renderAna()}});
+    var tr=t.closest("tr");tr.querySelector(".bst").innerHTML=pillOf(dirOf(b));renderAna()}});
 document.addEventListener("change",function(e){if(e.target.id==="fSexe"){S.sexe=e.target.value;save()}});
 $("bCopy").onclick=function(){var t=txt();$("out").value=t;copyText(t,$("out"))};
 $("bDocx").onclick=function(){var ok=false;try{ok=dxDownload(txt(),"analyse-biologie"+(S.nom?"-"+S.nom.replace(/[^\w\-]+/g,"_"):"")+".docx")}catch(e){}toast(ok?"Document Word enregistré":"Téléchargement indisponible ici : utilisez « Copier »")};
