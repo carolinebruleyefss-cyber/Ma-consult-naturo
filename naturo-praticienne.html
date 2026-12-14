@@ -1024,10 +1024,43 @@ function pxSummaryText(){
   sec("À limiter",s.lim);sec("À modifier dans le quotidien",s.mod);sec("À intégrer",s.int);sec("Outils pour vous aider",s.tools);sec("Vigilance et orientation",s.watch);
   return L.length>1?L.join("\n"):"";
 }
+function pxSpecialists(){
+  var x=PX(),out=["votre médecin traitant"],pr=S.pr||[];
+  function add(t){if(out.indexOf(t)<0)out.push(t)}
+  x.sel.forEach(function(p){var y=(p.system||"").toUpperCase();
+    if(/HÉPATO|DIGESTIF/.test(y))add("votre gastro-entérologue");
+    if(/ENDOCRIN/.test(y))add("votre endocrinologue ou gynécologue");
+    if(/UROGÉNITAL|URO-GÉNITAL|URINAIRE|REPRODUCTEUR/.test(y))add("votre gynécologue ou urologue");
+    if(/CARDIO/.test(y))add("votre cardiologue");
+    if(/RESPIRATOIRE/.test(y))add("votre pneumologue ou ORL");
+    if(/NERV/.test(y))add("votre neurologue");
+    if(/ARTICUL|OSSEUX|MUSCULO/.test(y))add("votre rhumatologue");
+    if(/TÉGUMENTAIRE/.test(y))add("votre dermatologue")});
+  if(pr.indexOf("ho")>-1&&!x.sel.length)add("votre gynécologue ou endocrinologue");
+  if(pr.indexOf("di")>-1&&!x.sel.length)add("un gastro-entérologue si les troubles digestifs persistent");
+  return out;
+}
+function pxIntroSec(mot,obj){
+  var x=PX(),s=pxSummary(),pr=(S.pr||[]).filter(function(id){return SMAP[id]});
+  function ul(a){return a.length?'<ul>'+a.map(function(t){return '<li>'+esc(t)+'</li>'}).join("")+'</ul>':'<p class="muted">À préciser ensemble.</p>'}
+  var h='<div class="sec"><h2>Ce qui vous amène et le cadre de l’accompagnement</h2>';
+  if(mot&&mot.v)h+='<p><b>Votre motif :</b> '+esc(mot.v)+'</p>';
+  if(obj&&obj.v)h+='<p style="margin-top:8px"><b>Votre objectif :</b> '+esc(obj.v)+'</p>';
+  var who=x.sel.length?x.names.join(", "):"",sp=pxSpecialists();
+  var txt="L’accompagnement naturopathique complète votre suivi médical : il ne le remplace jamais"+(who?", ne guérit pas "+who:"")+" et ne modifie aucun traitement. ";
+  txt+="Il peut soutenir "+(pr.length?"les terrains retenus ("+pr.map(function(id){return SMAP[id].n.toLowerCase()}).join(", ")+")":"votre hygiène de vie")+", apaiser votre système nerveux et vous aider à retrouver une énergie plus stable au quotidien. ";
+  txt+="Poursuivez vos suivis réguliers : "+sp.join(", ")+". ";
+  var out=BIO.filter(function(b){var r=S.bio[b.n];return r&&num(r.v)!=null&&bioStatus(b,r).out}).map(function(b){return b.n});
+  if(out.length)txt+="Les analyses hors norme du laboratoire ("+out.join(", ")+") sont à revoir avec votre médecin. ";
+  if(pr.indexOf("ps")>-1||pr.indexOf("lo")>-1)txt+="Un accompagnement "+(pr.indexOf("ps")>-1?"en sophrologie ou psychologique":"")+(pr.indexOf("ps")>-1&&pr.indexOf("lo")>-1?", ainsi qu’une ":"")+(pr.indexOf("lo")>-1?"kinésithérapie ou ostéopathie douce":"")+" peut compléter utilement ce parcours.";
+  h+='<p style="margin-top:8px"><b>Possibilités, limites et orientations :</b> '+esc(txt.replace(/\s+$/,""))+'</p></div>';
+  h+='<div class="sec"><h2>L’essentiel</h2><p class="muted">Ce qu’il y a à retenir, en un coup d’œil. Le détail suit dans les pages suivantes.</p><div class="ess" style="margin-top:10px"><div><h3>Limiter</h3>'+ul(s.lim)+'</div><div><h3>Adapter</h3>'+ul(s.mod)+'</div><div><h3>Intégrer</h3>'+ul(s.int)+'</div><div><h3>Outils qui aident</h3>'+ul(s.tools)+'</div></div></div>';
+  return h;
+}
 function pxRestitSec(){
-  var s=pxSummary(),x=PX();
+  var x=PX();
   function ul(a){return a.length?'<ul>'+a.map(function(t){return '<li>'+esc(t)+'</li>'}).join("")+'</ul>':'<p class="muted">À préciser ensemble en séance.</p>'}
-  var h='<div class="sec"><h2>En résumé pour vous</h2><div class="grid2"><div><h3>À limiter</h3>'+ul(s.lim)+'</div><div><h3>À modifier dans le quotidien</h3>'+ul(s.mod)+'</div><div><h3>À intégrer</h3>'+ul(s.int)+'</div><div><h3>Outils pour vous aider</h3>'+ul(s.tools)+'</div></div></div>';
+  var h='';
   if(x.sel.length){
     h+='<div class="sec"><h2>Votre situation de santé et le cadre de l’accompagnement</h2><p class="muted">L’accompagnement naturopathique complète votre suivi médical : il ne le remplace jamais, ne soigne pas la maladie et ne modifie aucun traitement.</p>';
     x.sel.forEach(function(p){
@@ -1412,7 +1445,7 @@ function remedesH(){return symChips()+chosenH()+'<div id="remres">'+remResultsH(
 
 /* ---------- Restitution (document remis au client) ---------- */
 var DOC_CSS="/* Document remis au client. */\n:root{--bg:#FFF6EE;--surface:#fff;--ink:#16204A;--muted:#566079;--line:#EBD9C8;--accent:#2B3DFF;--teal:#1EB4BB;--teal-soft:#D3F1F2;--mint:#DDF1E3;--rose:#FFE6EC;--warn:#8A3F0E;--warn-bg:#FFEBD8;--alert:#A3243B;--alert-bg:#FFDDE4;--ok:#1F5E3A;--ok-bg:#DDF1E3;--accent-soft:#E6E9FF}\n*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15.5px;line-height:1.55;padding:24px max(16px,env(safe-area-inset-left,0px))}\n.doc{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:18px}\nh1,h2,h3,h4,p{margin:0}h1{font-weight:800;font-size:30px;letter-spacing:-.02em;line-height:1.12}h2{font-weight:800;font-size:21px;letter-spacing:-.01em;margin-bottom:8px}h3{font-size:17px;font-weight:700}h4{font-size:14px;font-weight:700;margin:12px 0 4px}\n.eyebrow{font-size:11.5px;letter-spacing:.18em;font-weight:700;color:var(--accent);text-transform:uppercase}\n.sec{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;break-inside:avoid-page}\n.sec.hero{background:var(--teal-soft);border-color:transparent}\n.muted{color:var(--muted)}.note{background:var(--accent-soft);border-radius:12px;padding:12px 14px;font-size:14px}.note.alert{background:var(--alert-bg);color:var(--alert)}.note.warn{background:var(--warn-bg);color:var(--warn)}\nul{margin:6px 0 0 18px;padding:0}li{margin-top:5px}\n.pri{border-left:5px solid var(--teal);padding-left:14px;margin-top:16px}\n.tag{display:inline-block;background:var(--mint);border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;margin-left:6px}\ntable{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}\n.pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700}.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.alert{background:var(--alert-bg);color:var(--alert)}\n.bars{display:flex;flex-direction:column;gap:9px;margin-top:10px}.bar .lab{display:flex;justify-content:space-between;font-weight:600;font-size:14px}.bar .tr{height:10px;border-radius:99px;background:#E4E9F2;margin-top:3px;overflow:hidden}.bar .tr i{display:block;height:100%;background:var(--accent);border-radius:99px}\nsvg text{font-family:inherit}\n@media print{body{background:#fff;padding:0}.sec{break-inside:avoid;border-color:#ddd}.doc{max-width:none}}\n";
-var DOC_CSS2=".wk{border-left:5px solid var(--teal);padding-left:14px;margin-top:14px}.meal{display:grid;grid-template-columns:130px 1fr;gap:8px 14px;margin-top:8px}.meal b{font-weight:700}@media(max-width:520px){.meal{grid-template-columns:1fr}}";
+var DOC_CSS2=".ess{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}.ess h3{color:var(--accent);font-size:15px;margin-bottom:4px}.ess ul{margin:0;padding-left:16px;font-size:13.5px}.ess li{margin-bottom:6px}.wk{border-left:5px solid var(--teal);padding-left:14px;margin-top:14px}.meal{display:grid;grid-template-columns:130px 1fr;gap:8px 14px;margin-top:8px}.meal b{font-weight:700}@media(max-width:520px){.meal{grid-template-columns:1fr}}";
 function bioDocRows(){
   return BIO.map(function(b){var r=S.bio[b.n]||{},st=bioStatus(b,r);if(!st)return "";return '<tr><td>'+esc(b.n)+'</td><td>'+esc(r.v)+' '+esc(b.u)+'</td><td>'+esc(r.lo!=null&&r.lo!==""?r.lo:b.lo)+' à '+esc(r.hi!=null&&r.hi!==""?r.hi:b.hi)+'</td><td>'+b.hl+' à '+b.hh+'</td><td><span class="pill '+st.cls+'">'+esc(st.lab)+'</span><br><small class="muted">'+esc(st.rep)+'</small></td></tr>'}).join("");
 }
@@ -1421,9 +1454,9 @@ function restitHtml(){
   var nm=p.nm?esc(p.nm):"vous";
   function A_(l){return S.a[byLabel(l)]}
   var mot=A_("Motif principal de consultation"),obj=A_("Objectif du consultant");
-  var h='<div class="doc"><div class="sec hero"><span class="eyebrow">Accompagnement naturopathique</span><h1>Votre bilan de terrain</h1><p class="muted" style="margin-top:6px">'+(p.nm?esc(p.nm)+" · ":"")+fdate(p.date)+'</p>'+
-   '<p style="margin-top:12px">Ce document résume ce que nous avons repéré ensemble. Il décrit des déséquilibres de terrain et des pistes d’hygiène de vie. <b>Il ne s’agit ni d’un diagnostic ni d’un avis médical</b> : il ne remplace pas le suivi de votre médecin.</p></div>';
-  if((mot&&mot.v)||(obj&&obj.v))h+='<div class="sec"><h2>Ce qui vous amène</h2>'+(mot&&mot.v?'<p><b>Votre motif :</b> '+esc(mot.v)+'</p>':"")+(obj&&obj.v?'<p style="margin-top:6px"><b>Votre objectif :</b> '+esc(obj.v)+'</p>':"")+'</div>';
+  var h='<div class="doc"><div class="sec hero"><span class="eyebrow">Accompagnement naturopathique</span><h1>Votre bilan de terrain et plan sur 6 semaines</h1><p class="muted" style="margin-top:6px">'+(p.nm?esc(p.nm)+" · ":"")+fdate(p.date)+'</p>'+
+   '<p style="margin-top:12px">Ce document résume ce que nous avons repéré ensemble. Il décrit des déséquilibres de terrain et des pistes d’hygiène de vie. <b>Il ne s’agit ni d’un diagnostic ni d’un avis médical</b> : il ne remplace pas le suivi de votre médecin.</p><p style="margin-top:8px">Pour passer directement à l’action, rendez-vous à la section « Votre plan sur 6 semaines ». Les parties précédentes expliquent ce qui peut se passer dans votre corps, pour mieux comprendre et avancer.</p></div>';
+  h+=pxIntroSec(mot,obj);
   h+=pxRestitSec();
   var anyYes=s.some(function(x){return x.tot>0});
   if(anyYes){
@@ -1447,7 +1480,7 @@ function restitHtml(){
   if(others.length)h+='<div class="sec"><h2>Les autres terrains</h2><p class="muted">Ils ressortent moins pour l’instant. Nous pourrons y revenir lors du suivi.</p><div class="bars">'+others.map(function(x){return '<div class="bar"><div class="lab"><span>'+esc(SYS[x.k].n)+'</span><span>'+Math.round(x.pct)+' %</span></div><div class="tr"><i style="width:'+Math.min(100,x.pct*1.6)+'%"></i></div></div>'}).join("")+'</div></div>';
   if(ax.length)h+='<div class="sec"><h2>À garder en vue</h2><ul>'+ax.map(function(id){var a=AXES.filter(function(x){return x.id===id})[0];return '<li><b>'+esc(a.t)+'.</b> '+esc(a.d)+'</li>'}).join("")+'</ul></div>';
   var br=bioDocRows();
-  if(br)h+='<div class="sec"><h2>Vos analyses biologiques</h2><p class="muted">Les normes du laboratoire sont celles de votre compte rendu. Les repères santé sont des repères pédagogiques, pas des cibles médicales. Toute valeur hors norme du laboratoire est à discuter avec votre médecin.</p><table style="margin-top:8px"><tr><th>Analyse</th><th>Résultat</th><th>Norme du laboratoire</th><th>Repère santé</th><th>Lecture</th></tr>'+br+'</table></div>';
+  if(br)h+='<div class="sec"><h2>Vos analyses biologiques</h2><p class="muted">Les normes du laboratoire sont celles de votre compte rendu. Les repères santé sont des repères pédagogiques, pas des cibles médicales. Toute valeur hors norme du laboratoire est à discuter avec votre médecin.</p><div style="overflow-x:auto"><table style="margin-top:8px;min-width:460px"><tr><th>Analyse</th><th>Résultat</th><th>Norme du laboratoire</th><th>Repère santé</th><th>Lecture</th></tr>'+br+'</table></div></div>';
   h+=plan6Html();
   var plan=S.plan.map(function(p_,i){return {p:p_||{},i:i}}).filter(function(x){return x.p.obj||x.p.a1||x.p.a2||x.p.rem||x.p.dose||x.p.ind});
   if(plan.length)h+='<div class="sec"><h2>Nos engagements de séance</h2>'+plan.map(function(x){var p_=x.p,sy=SMAP[S.pr[x.i]];return '<div class="pri"><h3>Priorité '+(x.i+1)+(sy?' · '+esc(sy.s):"")+'</h3><ul>'+(p_.obj?'<li><b>Objectif :</b> '+esc(p_.obj)+'</li>':"")+(p_.a1?'<li><b>Action 1 :</b> '+esc(p_.a1)+'</li>':"")+(p_.a2?'<li><b>Action 2 :</b> '+esc(p_.a2)+'</li>':"")+(p_.rem?'<li><b>Soutien proposé :</b> '+esc(p_.rem)+'</li>':"")+(p_.dose?'<li><b>Fréquence :</b> '+esc(p_.dose)+'</li>':"")+(p_.ind?'<li><b>Comment je saurai que ça avance :</b> '+esc(p_.ind)+'</li>':"")+(p_.ech?'<li><b>Échéance :</b> '+esc(fdate(p_.ech))+'</li>':"")+'</ul></div>'}).join("")+'</div>';
